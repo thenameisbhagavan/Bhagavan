@@ -186,6 +186,7 @@ export default function Credentials() {
   const [activeFeatIdx, setActiveFeatIdx] = useState(0);
   const [vaultFilter, setVaultFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [showAllVaultMobile, setShowAllVaultMobile] = useState(false);
   const [selectedArtifact, setSelectedArtifact] = useState(null);
 
   useEffect(() => {
@@ -400,7 +401,10 @@ export default function Credentials() {
                   type="button"
                   role="tab"
                   aria-selected={vaultFilter === t.id}
-                  onClick={() => setVaultFilter(t.id)}
+                  onClick={() => {
+                    setVaultFilter(t.id);
+                    setShowAllVaultMobile(false);
+                  }}
                   className={`cred-tab-btn ${vaultFilter === t.id ? "active" : ""}`}
                 >
                   {t.label}
@@ -408,7 +412,7 @@ export default function Credentials() {
               ))}
             </div>
 
-            <div className="cred-vault-grid">
+            <div className={`cred-vault-grid ${showAllVaultMobile || searchQuery.trim() !== "" || filteredCerts.length <= 6 ? "is-expanded" : ""}`}>
               {filteredCerts.map((cert) => (
                 <button
                   key={cert.key}
@@ -426,6 +430,20 @@ export default function Credentials() {
                 </button>
               ))}
             </div>
+
+            {searchQuery.trim() === "" && filteredCerts.length > 6 && (
+              <div className="cred-mobile-expand-wrap">
+                <button
+                  type="button"
+                  className="cred-mobile-expand-btn"
+                  onClick={() => setShowAllVaultMobile((prev) => !prev)}
+                >
+                  {showAllVaultMobile
+                    ? "Show Fewer Certificates"
+                    : `Show All ${filteredCerts.length} Certificates`}
+                </button>
+              </div>
+            )}
           </div>
         </section>
 

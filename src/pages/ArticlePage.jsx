@@ -185,7 +185,7 @@ export default function ArticlePage() {
 
           {article.heroImage && (
             <m.div className="doc-hero-image-wrapper" initial="hidden" animate="visible" variants={fadeUp}>
-              <img src={article.heroImage} alt={article.heroAlt} className="doc-hero-image" loading="eager" fetchpriority="high" />
+              <img src={article.heroImage} alt={article.heroAlt} className="doc-hero-image" loading="eager" fetchPriority="high" />
             </m.div>
           )}
 

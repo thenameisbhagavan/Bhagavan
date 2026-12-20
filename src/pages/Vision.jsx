@@ -1,116 +1,126 @@
-import SEO from "../components/SEO";
-import React, { useEffect, useState, useRef, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowRight, Sparkles, Compass, Cpu, ShieldCheck, Layers } from "lucide-react";
+import {
+  ArrowRight,
+  Compass,
+  Cpu,
+  ShieldCheck,
+  Layers,
+  ChevronRight,
+} from "lucide-react";
+import SEO from "../components/SEO";
 import BrandSignature from "../components/BrandSignature";
-import MagneticLink from "../components/motion/MagneticLink";
+import "../styles/ApplePages.css";
 import "../styles/Vision.css";
+
+const EASE = [0.16, 1, 0.3, 1];
 
 const PROGRESSION_STAGES = [
   {
     id: "01",
-    label: "INFORMATION",
-    title: "Structured Signals Before Models",
+    label: "Information",
+    title: "Structured signals before models",
     desc: "Raw telemetry, clinical records, and academic archives remain unusable until cleanly normalized, indexed, and stripped of noise.",
     system: "DHEERGAYUSH Lexical Index · 70 Verified Records",
   },
   {
     id: "02",
-    label: "UNDERSTANDING",
-    title: "Domain Context Over Raw Tokens",
+    label: "Understanding",
+    title: "Domain context over raw tokens",
     desc: "Systems only reason accurately when memory, role expectations, or patient phrasing persist across interactions rather than resetting per turn.",
     system: "AuraOS Persistent Context Graph · CareerOS",
   },
   {
     id: "03",
-    label: "INTELLIGENCE",
-    title: "Deterministic Reasoning + Fallback Safety",
+    label: "Intelligence",
+    title: "Deterministic reasoning + fallback safety",
     desc: "LLMs become trustworthy inside engineering boundaries: fallback routing, SHA-256 cached synthesis, and explainable feature tracing.",
     system: "VERITAS Fact Tracing · GPT-4o-mini + Gemini Bridge",
   },
   {
     id: "04",
-    label: "CAPABILITY",
-    title: "Software That Unlocks Execution",
+    label: "Capability",
+    title: "Software that unlocks execution",
     desc: "Intelligence stops being an impressive demo only when it accelerates real work—defending code in viva or screening candidates reliably.",
     system: "DV Labs Capstone Platform · Assessment Canvas",
   },
   {
     id: "05",
-    label: "HUMAN POTENTIAL",
-    title: "Clarity That Expands Human Agency",
+    label: "Human Potential",
+    title: "Clarity that expands human agency",
     desc: "The final metric of engineering is what students, doctors, or engineers accomplish faster and more confidently than before.",
-    system: "THE NAME IS BHAGAVAN · Core Engineering Standard",
+    system: "TheNameIsBhagavan · Core Engineering Standard",
   },
 ];
 
 const PRINCIPLES = [
   {
     num: "01",
+    tone: "blue",
     icon: Layers,
-    title: "REDUCE FRICTION",
+    title: "Reduce friction",
     desc: "Good software eliminates unnecessary operational and cognitive complexity instead of surfacing raw mechanics.",
   },
   {
     num: "02",
+    tone: "purple",
     icon: Compass,
-    title: "CREATE CLARITY",
+    title: "Create clarity",
     desc: "Intelligence should trace its evidence clearly so people understand why an output occurred.",
   },
   {
     num: "03",
+    tone: "green",
     icon: Cpu,
-    title: "EXTEND CAPABILITY",
+    title: "Extend capability",
     desc: "Systems should empower builders, clinicians, and learners to execute workflows once out of reach.",
   },
   {
     num: "04",
+    tone: "orange",
     icon: ShieldCheck,
-    title: "RESPECT AGENCY",
+    title: "Respect agency",
     desc: "Automation should amplify judgment and human control rather than concealing decisions inside black boxes.",
   },
 ];
 
 const TRANSFORMATION = [
-  { num: "01", label: "QUESTION", desc: "Isolate what problem genuinely constrains the person using the tool." },
-  { num: "02", label: "PRINCIPLE", desc: "Define deterministic baselines for accuracy, latency, and safety first." },
-  { num: "03", label: "SYSTEM", desc: "Connect API gateways, storage engines, and AI inference cleanly." },
-  { num: "04", label: "PRODUCT", desc: "Craft tactile UI motion so system power feels effortless on any screen." },
-  { num: "05", label: "IMPACT", desc: "Measure real adoption in classrooms, clinics, and production software." },
+  { num: "01", label: "Question", desc: "Isolate what problem genuinely constrains the person using the tool." },
+  { num: "02", label: "Principle", desc: "Define deterministic baselines for accuracy, latency, and safety first." },
+  { num: "03", label: "System", desc: "Connect API gateways, storage engines, and AI inference cleanly." },
+  { num: "04", label: "Product", desc: "Craft tactile UI motion so system power feels effortless on any screen." },
+  { num: "05", label: "Impact", desc: "Measure real adoption in classrooms, clinics, and production software." },
 ];
 
 const PROOF = [
-  { name: "DV Labs", tag: "Capstone & Viva", desc: "Six-stage bilingual guidance & 600-question proctored assessment delivery." },
-  { name: "DHEERGAYUSH", tag: "Voice & Clinical AI", desc: "Telugu/English/Tanglish 2D avatar bridging clinical communication barriers." },
-  { name: "CareerOS", tag: "Career Intelligence", desc: "Unified resume, GitHub, and skill-gap mapping for engineering graduates." },
-  { name: "VERITAS", tag: "Explainable NLP", desc: "Transparent claim extraction and linguistic verification telemetry." },
-  { name: "VoltDrive", tag: "3D WebGL UI", desc: "60 FPS tactile automotive configuration balancing geometry and polish." },
+  { name: "DV Labs", tag: "Capstone & Viva", href: "/work/dv-labs-platform", desc: "Six-stage bilingual guidance & 600-question proctored assessment delivery." },
+  { name: "DHEERGAYUSH", tag: "Voice & Clinical AI", href: "/work#dheergayush-work", desc: "Telugu/English/Tanglish 2D avatar bridging clinical communication barriers." },
+  { name: "CareerOS", tag: "Career Intelligence", href: "/work/careeros", desc: "Unified resume, GitHub, and skill-gap mapping for engineering graduates." },
+  { name: "VERITAS", tag: "Explainable NLP", href: "/work/veritas", desc: "Transparent claim extraction and linguistic verification telemetry." },
+  { name: "VoltDrive", tag: "3D WebGL UI", href: "/work/voltdrive", desc: "60 FPS tactile automotive configuration balancing geometry and polish." },
 ];
 
 const FUTURE_INDEX = [
-  { num: "01", title: "INTELLIGENT SYSTEMS", desc: "Hybrid architectures uniting LLMs with deterministic scoring and tool execution." },
-  { num: "02", title: "BILINGUAL ACCESSIBILITY", desc: "Voice and vernacular clinical/educational interfaces accessible beyond English-only UI." },
-  { num: "03", title: "PRODUCT CRAFT", desc: "FastAPI + Next.js ecosystems engineered with crisp visual interaction on any aspect ratio." },
-  { num: "04", title: "TECHNICAL RIGOR", desc: "Production fault tolerance, server authority, clean caching, and resilient deployments." },
+  { num: "01", title: "Intelligent systems", desc: "Hybrid architectures uniting LLMs with deterministic scoring and tool execution." },
+  { num: "02", title: "Bilingual accessibility", desc: "Voice and vernacular clinical/educational interfaces accessible beyond English-only UI." },
+  { num: "03", title: "Product craft", desc: "FastAPI + Next.js ecosystems engineered with crisp visual interaction on any aspect ratio." },
+  { num: "04", title: "Technical rigor", desc: "Production fault tolerance, server authority, clean caching, and resilient deployments." },
 ];
 
 export default function Vision() {
-  const heroRef = useRef(null);
-  const shiftRef = useRef(null);
   const [activeStageIdx, setActiveStageIdx] = useState(0);
   const [activePipelineIdx, setActivePipelineIdx] = useState(0);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
 
-  const handleSpotlight = useCallback((ref, varX, varY) => (e) => {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    ref.current.style.setProperty(varX, `${e.clientX - rect.left}px`);
-    ref.current.style.setProperty(varY, `${e.clientY - rect.top}px`);
-  }, []);
+  const rise = (delay) => ({
+    initial: { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.85, ease: EASE, delay },
+  });
 
   const activeStage = PROGRESSION_STAGES[activeStageIdx];
   const activeStep = TRANSFORMATION[activePipelineIdx];
@@ -123,164 +133,156 @@ export default function Vision() {
         keywords="Bhagavan Vision, AI Philosophy, Engineering Vision, Product Engineering, AI Systems"
       />
 
-      <div className="vision-page">
-        {/* ============================================================
-            01 — APPLE PEARL KEYNOTE HERO
-            ============================================================ */}
-        <section
-          ref={heroRef}
-          onMouseMove={handleSpotlight(heroRef, "--vmx", "--vmy")}
-          className="vision-hero"
-          data-nav-theme="light"
-        >
-          <div className="vs-hero-spotlight" aria-hidden="true" />
-          <div className="vision-bounds">
-            <div className="vision-hero-eyebrow">
-              <Sparkles size={13} color="#0071e3" />
-              <span>ENGINEERING THESIS &middot; THE NAME IS BHAGAVAN</span>
-            </div>
+      <div className="ap-page">
+        {/* ═════════ 1 · KEYNOTE HERO ═════════ */}
+        <section className="ap-hero ap-hero-centered" data-nav-theme="light">
+          <div className="ap-bounds">
+            <Motion.p className="ap-eyebrow" {...rise(0.05)}>
+              <span className="ap-live" aria-hidden="true" />
+              Engineering thesis · TheNameIsBhagavan
+            </Motion.p>
 
-            <Motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="vision-hero-headline"
-            >
-              How I think about{" "}
-              <span className="vs-hl-muted">what I&apos;m building.</span>
-            </Motion.h1>
+            <h1 className="ap-hero-title">
+              <Motion.span className="ap-line" {...rise(0.12)}>How I think about</Motion.span>
+              <Motion.span className="ap-line ap-gradient" {...rise(0.22)}>what I&apos;m building.</Motion.span>
+            </h1>
 
-            <p className="vision-hero-sub">
+            <Motion.p className="ap-hero-sub" {...rise(0.32)}>
               More intelligence is never automatically useful. Useful software turns raw model capability into clarity, control, and everyday utility.
+            </Motion.p>
+
+            <Motion.div className="ap-ctas" {...rise(0.4)}>
+              <a href="#progression" className="ap-btn ap-btn-primary">
+                Explore the progression
+              </a>
+              <Link to="/work" className="ap-btn ap-btn-secondary">
+                See what I&apos;m building
+              </Link>
+            </Motion.div>
+
+            <Motion.div className="vs-thesis-wrap" {...rise(0.48)}>
+              <div className="ap-glow" aria-hidden="true" />
+              <div className="vs-thesis-grid">
+                <div className="ap-card">
+                  <span className="ap-card-kicker" style={{ color: "var(--ap-blue)" }}>Thesis 01</span>
+                  <p className="vs-thesis-text">
+                    Working software built for real people teaches faster than benchmark slides.
+                  </p>
+                </div>
+                <div className="ap-card">
+                  <span className="ap-card-kicker" style={{ color: "var(--ap-blue)" }}>Thesis 02</span>
+                  <p className="vs-thesis-text">
+                    Clear architecture, resilient fallbacks, and accessible UI matter equally.
+                  </p>
+                </div>
+              </div>
+            </Motion.div>
+          </div>
+        </section>
+
+        {/* ═════════ 2 · DARK INTERACTIVE PROGRESSION ═════════ */}
+        <section id="progression" className="ap-section ap-section-dark" data-nav-theme="dark">
+          <div className="ap-bounds">
+            <p className="ap-kicker">The progression</p>
+            <h2 className="ap-h2">
+              From raw signal
+              <span className="ap-gradient"> to human capability.</span>
+            </h2>
+            <p className="ap-section-sub">
+              Select any architectural layer below to inspect how intelligence compounds into real capability.
             </p>
 
-            <div className="vs-belief-pills">
-              <div className="vs-belief-card">
-                <span className="vs-bc-num">THESIS 01</span>
-                <p className="vs-bc-text">Working software built for real people teaches faster than benchmark slides.</p>
-              </div>
-              <div className="vs-belief-card">
-                <span className="vs-bc-num">THESIS 02</span>
-                <p className="vs-bc-text">Clear architecture, resilient fallbacks, and accessible UI matter equally.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ============================================================
-            02 — DARK TITANIUM INTERACTIVE PROGRESSION CONSOLE
-            ============================================================ */}
-        <section
-          ref={shiftRef}
-          onMouseMove={handleSpotlight(shiftRef, "--smx", "--smy")}
-          className="vision-shift"
-          data-nav-theme="dark"
-        >
-          <div className="vs-shift-spotlight" aria-hidden="true" />
-          <div className="vision-bounds vs-shift-inner">
-            <div className="vs-shift-header">
-              <span className="vs-titanium-eyebrow">01 &middot; THE PROGRESSION</span>
-              <h2 className="vs-shift-title">From raw signal to human capability.</h2>
-              <p className="vs-shift-sub">
-                Select any architectural layer below to inspect how intelligence compounds into real capability.
-              </p>
-            </div>
-
-            <div className="vs-console-grid">
-              <div className="vs-console-rail" role="tablist" aria-label="Progression Stages">
-                {PROGRESSION_STAGES.map((st, idx) => {
-                  const isActive = activeStageIdx === idx;
-                  return (
-                    <button
-                      key={st.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveStageIdx(idx)}
-                      className={`vs-stage-btn ${isActive ? "active" : ""}`}
-                    >
-                      <span className="vs-sb-num">{st.id}</span>
-                      <span className="vs-sb-word">{st.label}</span>
-                      <ArrowRight size={14} className="vs-sb-arrow" />
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="vs-console-display">
-                <AnimatePresence mode="wait">
-                  <Motion.div
-                    key={activeStage.id}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                    className="vs-display-card"
+            <div className="ap-console">
+              <div className="ap-rail" role="tablist" aria-label="Progression Stages">
+                {PROGRESSION_STAGES.map((st, idx) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeStageIdx === idx}
+                    onClick={() => setActiveStageIdx(idx)}
+                    className={`ap-rail-btn ${activeStageIdx === idx ? "is-active" : ""}`}
                   >
-                    <div className="vs-dc-top">
-                      <span className="vs-dc-badge">STAGE {activeStage.id} / 05</span>
-                      <span className="vs-dc-sys">{activeStage.system}</span>
-                    </div>
-                    <h3 className="vs-dc-word">{activeStage.label}</h3>
-                    <h4 className="vs-dc-title">{activeStage.title}</h4>
-                    <p className="vs-dc-desc">{activeStage.desc}</p>
-                  </Motion.div>
-                </AnimatePresence>
+                    <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: "#2997ff" }}>{st.id}</span>
+                      <span style={{ fontFamily: "var(--ap-display)", fontSize: 17, fontWeight: 700 }}>
+                        {st.label}
+                      </span>
+                    </span>
+                    <ArrowRight size={14} />
+                  </button>
+                ))}
               </div>
+
+              <AnimatePresence mode="wait">
+                <Motion.div
+                  key={activeStage.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.26, ease: EASE }}
+                  className="vs-stage-display"
+                >
+                  <div className="vs-stage-top">
+                    <span className="ap-period ap-period-dark">Stage {activeStage.id} / 05</span>
+                    <span className="vs-stage-sys">{activeStage.system}</span>
+                  </div>
+                  <h3 className="vs-stage-word ap-gradient">{activeStage.label}</h3>
+                  <h4 className="vs-stage-title">{activeStage.title}</h4>
+                  <p className="vs-stage-desc">{activeStage.desc}</p>
+                </Motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </section>
 
-        {/* ============================================================
-            03 — PRINCIPLES BENTO GRID
-            ============================================================ */}
-        <section className="vision-principles" data-nav-theme="light">
-          <div className="vision-bounds">
-            <span className="vision-label">02 &middot; ENGINEERING PRINCIPLES</span>
-            <h2 className="vp-headline">What software should do.</h2>
+        {/* ═════════ 3 · ENGINEERING PRINCIPLES ═════════ */}
+        <section className="ap-section ap-section-white" data-nav-theme="light">
+          <div className="ap-bounds">
+            <p className="ap-kicker">Engineering principles</p>
+            <h2 className="ap-h2">What software should do.</h2>
 
-            <div className="vp-grid">
+            <div className="ap-bento-4">
               {PRINCIPLES.map((p) => {
                 const Icon = p.icon;
                 return (
-                  <div key={p.num} className="vp-item">
-                    <div className="vp-head">
-                      <span className="vp-num">{p.num}</span>
-                      <div className="vp-icon-badge">
-                        <Icon size={18} />
-                      </div>
-                    </div>
-                    <h3 className="vp-title">{p.title}</h3>
-                    <p className="vp-desc">{p.desc}</p>
-                  </div>
+                  <article key={p.num} className={`ap-bento-card tone-${p.tone}`}>
+                    <span className="ap-icon-tile">
+                      <Icon size={20} strokeWidth={2} />
+                    </span>
+                    <span className="ap-card-kicker">{p.num}</span>
+                    <h3 className="ap-card-title">{p.title}</h3>
+                    <p className="ap-card-desc">{p.desc}</p>
+                  </article>
                 );
               })}
             </div>
           </div>
         </section>
 
-        {/* ============================================================
-            04 — INTERACTIVE METHODOLOGY PIPELINE
-            ============================================================ */}
-        <section className="vision-building" data-nav-theme="light">
-          <div className="vision-bounds">
-            <span className="vision-label">03 &middot; METHODOLOGY EXPLORER</span>
-            <h2 className="vp-headline">From belief to production system.</h2>
+        {/* ═════════ 4 · METHODOLOGY EXPLORER ═════════ */}
+        <section className="ap-section ap-section-pearl" data-nav-theme="light">
+          <div className="ap-bounds">
+            <div className="ap-section-head-split">
+              <div>
+                <p className="ap-kicker">Methodology</p>
+                <h2 className="ap-h2">From belief to production system.</h2>
+              </div>
 
-            <div className="vs-pipe-tabs" role="tablist" aria-label="Engineering Methodology">
-              {TRANSFORMATION.map((step, idx) => (
-                <button
-                  key={step.label}
-                  type="button"
-                  role="tab"
-                  aria-selected={activePipelineIdx === idx}
-                  onClick={() => setActivePipelineIdx(idx)}
-                  className={`vs-pipe-btn ${activePipelineIdx === idx ? "active" : ""}`}
-                >
-                  <span className="vs-pb-num">{step.num}</span>
-                  <span>{step.label}</span>
-                </button>
-              ))}
+              <div className="ap-segmented" role="tablist" aria-label="Engineering Methodology">
+                {TRANSFORMATION.map((step, idx) => (
+                  <button
+                    key={step.label}
+                    type="button"
+                    role="tab"
+                    aria-selected={activePipelineIdx === idx}
+                    onClick={() => setActivePipelineIdx(idx)}
+                    className={`ap-seg-btn ${activePipelineIdx === idx ? "is-active" : ""}`}
+                  >
+                    {step.num} · {step.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <AnimatePresence mode="wait">
@@ -289,75 +291,76 @@ export default function Vision() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.25 }}
-                className="vs-pipe-stage"
+                transition={{ duration: 0.25, ease: EASE }}
+                className="ap-card vs-pipe-card"
               >
-                <span className="vbt-label">PHASE {activeStep.num} &middot; {activeStep.label}</span>
+                <span className="ap-period">Phase {activeStep.num} · {activeStep.label}</span>
                 <p className="vs-pipe-desc">{activeStep.desc}</p>
               </Motion.div>
             </AnimatePresence>
           </div>
         </section>
 
-        {/* ============================================================
-            05 — PHILOSOPHY IN PRACTICE (BENTO PROOF)
-            ============================================================ */}
-        <section className="vision-proof" data-nav-theme="light">
-          <div className="vision-bounds">
-            <span className="vision-label">04 &middot; PHILOSOPHY IN PRACTICE</span>
-            <h2 className="vpr-headline">Systems shaped by this thesis.</h2>
+        {/* ═════════ 5 · PHILOSOPHY IN PRACTICE (SPEC ROWS) ═════════ */}
+        <section className="ap-section ap-section-white" data-nav-theme="light">
+          <div className="ap-bounds">
+            <p className="ap-kicker">Philosophy in practice</p>
+            <h2 className="ap-h2">Systems shaped by this thesis.</h2>
 
-            <div className="vpr-list">
+            <div className="ap-specs">
               {PROOF.map((item) => (
-                <div key={item.name} className="vpr-item">
-                  <div className="vpr-left">
-                    <span className="vpr-tag">{item.tag}</span>
-                    <div className="vpr-name">{item.name}</div>
+                <div key={item.name} className="ap-spec">
+                  <div>
+                    <h3 className="ap-spec-label">{item.name}</h3>
+                    <span className="ap-spec-sub">{item.tag}</span>
                   </div>
-                  <div className="vpr-desc">{item.desc}</div>
+                  <div className="ap-spec-body" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
+                    <p style={{ margin: 0, fontSize: 18, lineHeight: 1.5, color: "#333336", maxWidth: 560 }}>
+                      {item.desc}
+                    </p>
+                    <Link to={item.href} className="ap-text-link" style={{ fontSize: 15 }}>
+                      Inspect system <ArrowRight size={14} />
+                    </Link>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ============================================================
-            06 — DARK TITANIUM LONG VIEW
-            ============================================================ */}
-        <section className="vision-future" data-nav-theme="dark">
-          <div className="vision-bounds">
-            <span className="vs-titanium-eyebrow">05 &middot; THE LONG VIEW</span>
-            <h2 className="vf-primary">I&apos;m not trying to build more apps.</h2>
-            <h3 className="vf-reveal">I&apos;m trying to engineer enduring systems.</h3>
-
-            <div className="vf-index">
-              {FUTURE_INDEX.map((item) => (
-                <div key={item.num} className="vfi-item">
-                  <div className="vfi-num">{item.num}</div>
-                  <div className="vfi-title">{item.title}</div>
-                  <div className="vfi-desc">{item.desc}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ============================================================
-            07 — FINAL THESIS CLOSING
-            ============================================================ */}
-        <section className="vision-closing" data-nav-theme="light">
-          <div className="vision-bounds">
-            <span className="vision-label">THE VISION &middot; CONTINUING</span>
-            <h2 className="vc-primary">
-              Technology should unlock capability people didn&apos;t have before.
+        {/* ═════════ 6 · THE LONG VIEW & CLOSING ═════════ */}
+        <section className="ap-closing" data-nav-theme="dark">
+          <div className="ap-bounds">
+            <p className="ap-kicker" style={{ color: "#a1a1a6" }}>The long view</p>
+            <h2 className="ap-closing-title">
+              I&apos;m not trying to build more apps.
+              <span className="ap-gradient"> I&apos;m trying to engineer enduring systems.</span>
             </h2>
-            <p className="vc-final">That standard shapes everything I build and teach next.</p>
-            <MagneticLink strength={0.2}>
-              <Link to="/work" className="vc-cta">
-                <span>See What I&apos;m Building</span>
-                <ArrowRight size={15} />
+            <p className="ap-closing-sub">
+              Technology should unlock capability people didn&apos;t have before. That standard shapes everything I build and teach next.
+            </p>
+
+            <div className="vs-future-grid">
+              {FUTURE_INDEX.map((item) => (
+                <div key={item.num} className="vs-future-card">
+                  <span className="vs-future-num">{item.num}</span>
+                  <h3 className="vs-future-title">{item.title}</h3>
+                  <p className="vs-future-desc">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="ap-closing-links">
+              <Link to="/work" className="ap-btn ap-btn-primary">
+                See what I&apos;m building
               </Link>
-            </MagneticLink>
+              <Link to="/journal" className="ap-btn ap-btn-ghost">
+                Read the journal
+              </Link>
+              <Link to="/connect" className="ap-text-link ap-text-link-dark">
+                Start a conversation <ChevronRight size={16} strokeWidth={2.2} />
+              </Link>
+            </div>
           </div>
         </section>
 

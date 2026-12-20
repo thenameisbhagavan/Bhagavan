@@ -1,6 +1,6 @@
-import React, { memo, useState, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { m as Motion, AnimatePresence } from "framer-motion";
+import React, { memo, useState, useCallback, useRef, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { m as Motion, AnimatePresence, useScroll, useTransform, useSpring } from "framer-motion";
 import { ArrowUpRight, ArrowRight, ArrowUp, Check, Copy, Mail, MapPin } from "lucide-react";
 import { socialLinks } from "../constants/socialLinks";
 
@@ -14,6 +14,91 @@ import veritasImg from "../assets/fake.jpg";
 import logoImg from "../assets/logo.png";
 
 import "../styles/Footer.css";
+import "../styles/FooterElevated.css";
+
+const F_EASE = [0.16, 1, 0.3, 1];
+
+const CAPABILITIES = [
+  "Full-Stack Engineering",
+  "Applied Generative AI",
+  "Clinical Voice AI",
+  "Next.js · FastAPI",
+  "Explainable NLP",
+  "3D & Spatial Interfaces",
+  "Technical Training",
+  "Production Systems",
+];
+
+const WORDMARK = "BHAGAVAN".split("");
+
+// Zone reveal used by every footer block
+const zoneReveal = {
+  hidden: { opacity: 0, y: 36, filter: "blur(8px)" },
+  show: (i = 0) => ({
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: { duration: 0.9, ease: F_EASE, delay: i * 0.08 },
+    transitionEnd: { filter: "none" },
+  }),
+};
+
+/** Live local time in Vijayawada (IST) */
+function useIstClock() {
+  const fmt = () =>
+    new Intl.DateTimeFormat("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+      timeZone: "Asia/Kolkata",
+    }).format(new Date());
+  const [time, setTime] = useState(fmt);
+  useEffect(() => {
+    const id = window.setInterval(() => setTime(fmt()), 15000);
+    return () => window.clearInterval(id);
+  }, []);
+  return time;
+}
+
+/** Giant wordmark whose letters rise in as the footer scrolls into view */
+function FooterWordmark({ progress }) {
+  return (
+    <div className="fsig-wordmark" aria-hidden="true">
+      {WORDMARK.map((ch, i) => (
+        <WordmarkLetter key={i} ch={ch} i={i} progress={progress} />
+      ))}
+    </div>
+  );
+}
+
+function WordmarkLetter({ ch, i, progress }) {
+  const start = 0.45 + i * 0.03;
+  const y = useTransform(progress, [start, start + 0.3], ["70%", "0%"]);
+  const opacity = useTransform(progress, [start, start + 0.22], [0, 1]);
+  return (
+    <span className="fsig-wordmark-clip">
+      <Motion.span className="fsig-wordmark-ch" style={{ y, opacity }}>
+        {ch}
+      </Motion.span>
+    </span>
+  );
+}
+
+/** Back-to-top with a live page-progress ring */
+function ProgressTopButton({ onClick }) {
+  const { scrollYProgress } = useScroll();
+  const pathLength = useSpring(scrollYProgress, { stiffness: 160, damping: 30 });
+  return (
+    <button type="button" onClick={onClick} className="fsig-top-trigger fsig-top-ring apple-pressable">
+      <svg className="fsig-ring-svg" viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" className="fsig-ring-track" />
+        <Motion.circle cx="18" cy="18" r="16" className="fsig-ring-fill" style={{ pathLength }} />
+      </svg>
+      <ArrowUp size={13} />
+      <span>Back to Top</span>
+    </button>
+  );
+}
 
 const NAV_LINKS = [
   { name: "Overview", path: "/" },
@@ -129,7 +214,13 @@ const FEATURED_SYSTEMS = [
 
 const Footer = memo(function Footer() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const footerRef = useRef(null);
+  const istTime = useIstClock();
+  const { scrollYProgress: footerProgress } = useScroll({
+    target: footerRef,
+    offset: ["start end", "end end"],
+  });
   const [activeSystem, setActiveSystem] = useState(0);
   const [emailCopied, setEmailCopied] = useState(false);
 
@@ -182,18 +273,60 @@ const Footer = memo(function Footer() {
       <div className="fsig-grid-bg" aria-hidden="true" />
       <div className="fsig-spotlight" aria-hidden="true" />
 
+      {/* Capability marquee — infinite, pauses on hover */}
+      <div className="fsig-marquee" aria-hidden="true">
+        <div className="fsig-marquee-track">
+          {[0, 1].map((dup) => (
+            <div className="fsig-marquee-group" key={dup}>
+              {CAPABILITIES.map((c) => (
+                <span className="fsig-marquee-item" key={`${dup}-${c}`}>
+                  {c}
+                  <span className="fsig-marquee-star">✦</span>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="footer-sig-bounds">
         {/* ============================================================
             ZONE 1 — TITANIUM HERO CLOSURE & DIRECT ACTIONS
             ============================================================ */}
-        <section className="fsig-top-bento" aria-label="Footer Summary and Quick Actions">
+        <Motion.section
+          className="fsig-top-bento"
+          aria-label="Footer Summary and Quick Actions"
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
+        >
           <div className="fsig-top-copy">
             <div className="fsig-status-pill">
               <span className="fsig-status-dot" aria-hidden="true" />
               <span>AVAILABLE FOR ENGINEERING &amp; APPLIED AI</span>
             </div>
-            <h2 className="fsig-headline">
-              Engineered with clarity.<span className="fsig-headline-accent"> Built to endure.</span>
+            <h2 className="fsig-headline" aria-label="Engineered with clarity. Built to endure.">
+              {["Engineered", "with", "clarity."].map((w, i) => (
+                <span className="fsig-word-mask" key={w} aria-hidden="true">
+                  <Motion.span
+                    className="fsig-word"
+                    variants={{ hidden: { y: "105%" }, show: { y: "0%", transition: { duration: 0.9, ease: F_EASE, delay: i * 0.07 } } }}
+                  >
+                    {w}&nbsp;
+                  </Motion.span>
+                </span>
+              ))}
+              {["Built", "to", "endure."].map((w, i) => (
+                <span className="fsig-word-mask" key={w} aria-hidden="true">
+                  <Motion.span
+                    className="fsig-word fsig-headline-accent"
+                    variants={{ hidden: { y: "105%" }, show: { y: "0%", transition: { duration: 0.9, ease: F_EASE, delay: 0.25 + i * 0.07 } } }}
+                  >
+                    {w}&nbsp;
+                  </Motion.span>
+                </span>
+              ))}
             </h2>
             <p className="fsig-lead">
               Production software, full-stack AI platforms, and technical training led by Bhagavan in Vijayawada, India.
@@ -228,14 +361,21 @@ const Footer = memo(function Footer() {
               <span>{emailCopied ? "Email Copied" : socialLinks.email.handle}</span>
             </button>
           </div>
-        </section>
+        </Motion.section>
 
         <div className="fsig-hairline" />
 
         {/* ============================================================
             ZONE 2 — INTERACTIVE SYSTEMS STAGE (07 FLAGSHIPS)
             ============================================================ */}
-        <section className="fsig-work-zone" aria-label="Featured Systems Showcase">
+        <Motion.section
+          className="fsig-work-zone"
+          aria-label="Featured Systems Showcase"
+          variants={zoneReveal}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+        >
           <div className="fsig-section-head">
             <span className="fsig-section-label">SHIPPED SYSTEMS INDEX</span>
             <span className="fsig-section-counter">07 ARCHITECTURE HIGHLIGHTS</span>
@@ -264,6 +404,14 @@ const Footer = memo(function Footer() {
                       }
                     }}
                   >
+                    {isSelected && (
+                      <Motion.span
+                        layoutId="fsig-row-hl"
+                        className="fsig-row-hl"
+                        transition={{ type: "spring", stiffness: 420, damping: 38 }}
+                        aria-hidden="true"
+                      />
+                    )}
                     <div className="fwr-left">
                       <span className="fwr-num">{sys.id}</span>
                       <div className="fwr-info">
@@ -363,27 +511,40 @@ const Footer = memo(function Footer() {
               </div>
             </div>
           </div>
-        </section>
+        </Motion.section>
 
         <div className="fsig-hairline" />
 
         {/* ============================================================
             ZONE 3 — BENTO DIRECTORY & STUDIO SPECIFICATION
             ============================================================ */}
-        <section className="fsig-directory-grid" aria-label="Footer Directory">
+        <Motion.section
+          className="fsig-directory-grid"
+          aria-label="Footer Directory"
+          variants={zoneReveal}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+        >
           <div className="fsig-dir-col">
             <span className="fsig-column-label">SITE DIRECTORY</span>
             <nav className="fsig-routes-grid" aria-label="Footer Navigation">
-              {NAV_LINKS.map((item) => (
-                <button
-                  key={item.name}
-                  type="button"
-                  onClick={() => handleNavigation(item.path)}
-                  className="fsig-route-link"
-                >
-                  {item.name}
-                </button>
-              ))}
+              {NAV_LINKS.map((item) => {
+                const here =
+                  item.path === "/" ? pathname === "/" : pathname === item.path || pathname.startsWith(`${item.path}/`);
+                return (
+                  <button
+                    key={item.name}
+                    type="button"
+                    onClick={() => handleNavigation(item.path)}
+                    className={`fsig-route-link ${here ? "is-here" : ""}`}
+                    aria-current={here ? "page" : undefined}
+                  >
+                    <span className="fsig-route-label">{item.name}</span>
+                    <ArrowRight size={12} className="fsig-route-arrow" aria-hidden="true" />
+                  </button>
+                );
+              })}
             </nav>
           </div>
 
@@ -423,17 +584,14 @@ const Footer = memo(function Footer() {
               <strong>Data Valley Training, Placements &amp; IT Solutions</strong>.
             </p>
             <div className="fsig-spec-foot">
-              <button
-                type="button"
-                onClick={handleScrollTop}
-                className="fsig-top-trigger apple-pressable"
-              >
-                <span>Back to Top</span>
-                <ArrowUp size={13} />
-              </button>
+              <span className="fsig-clock" title="Local time in Vijayawada (IST)">
+                <span className="fsig-clock-dot" aria-hidden="true" />
+                {istTime} IST
+              </span>
+              <ProgressTopButton onClick={handleScrollTop} />
             </div>
           </div>
-        </section>
+        </Motion.section>
 
         <div className="fsig-hairline fsig-hairline-tight" />
 
@@ -458,6 +616,8 @@ const Footer = memo(function Footer() {
           </div>
         </section>
       </div>
+
+      <FooterWordmark progress={footerProgress} />
     </footer>
   );
 });

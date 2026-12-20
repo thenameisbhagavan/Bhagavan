@@ -1,0 +1,578 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   LIQUID GLASS — WWDC25 DESIGN LANGUAGE FOR EVERY SECTION
+   ──────────────────────────────────────────────────────────────────────────
+   Recipes (each applied to the real components of every page):
+     1. Stages ............ colour-wash light stages / deep keynote dark stages
+     2. Glass cards ....... translucent material, lit edge, soft depth
+     3. Capsules .......... glossy primary + glass secondary buttons
+     4. Segmented ......... iOS segmented controls (white raised thumb)
+     5. Chip tabs ......... glass chips, solid when selected
+     6. List rows ......... selectable glass rows (layer lists, rails)
+     7. Fields ............ glass inputs with focus glow
+     8. Display type ...... SF-style keynote headlines
+
+   Specificity: selectors use `:root:root` so they win over the lazily
+   loaded page stylesheets (which load later in the cascade).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --lg-blur: 28px;
+  --lg-sat: 185%;
+  --lg-font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+
+  /* light material */
+  --lg-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.74) 100%);
+  --lg-fill-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.7) 100%);
+  --lg-edge: rgba(255, 255, 255, 0.9);
+  --lg-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    0 0 0 1px rgba(15, 23, 60, 0.045),
+    0 1px 2px rgba(15, 23, 60, 0.04),
+    0 14px 34px -14px rgba(28, 38, 90, 0.16),
+    0 44px 90px -46px rgba(28, 38, 90, 0.24);
+  --lg-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.4),
+    0 0 0 1px rgba(15, 23, 60, 0.05),
+    0 2px 4px rgba(15, 23, 60, 0.05),
+    0 22px 48px -18px rgba(28, 38, 90, 0.22),
+    0 60px 110px -50px rgba(28, 38, 90, 0.3);
+
+  /* dark material */
+  --lg-dfill: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.035) 100%);
+  --lg-dedge: rgba(255, 255, 255, 0.13);
+  --lg-dshadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 30px 80px -34px rgba(0, 0, 0, 0.85);
+}
+
+
+/* ──────────────────────────────────────────────────────────────────────────
+   1. STAGES
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* Light stage A — blue / violet wash */
+:root:root :is(
+  .es-hero, .es-inno-gallery-section, .es-studio-contact-section,
+  .work-exhibition-hero, .wk-gallery-section,
+  .exp-evolution-hero, .exp-internships-section,
+  .vision-hero, .vision-building,
+  .lab-hero, .lab-public-section,
+  .cred-hero, .cred-archive
+) {
+  background:
+    radial-gradient(60% 55% at 8% 0%, rgba(0, 122, 255, 0.11), transparent 62%),
+    radial-gradient(50% 50% at 96% 12%, rgba(175, 82, 222, 0.1), transparent 60%),
+    radial-gradient(55% 45% at 60% 105%, rgba(90, 200, 250, 0.1), transparent 60%),
+    #f5f5f7;
+}
+
+/* Light stage B — indigo / rose wash */
+:root:root :is(
+  .es-company-work-section, .es-doc-edu-section,
+  .wk-flagships-section, .work-closing-section,
+  .exp-theater-section, .exp-closing-section,
+  .vision-principles, .vision-closing,
+  .lab-constraint-section, .lab-final-section,
+  .cred-featured
+) {
+  background:
+    radial-gradient(55% 50% at 92% 4%, rgba(94, 92, 230, 0.1), transparent 60%),
+    radial-gradient(50% 50% at 4% 40%, rgba(255, 55, 95, 0.06), transparent 60%),
+    radial-gradient(60% 50% at 50% 110%, rgba(0, 122, 255, 0.08), transparent 62%),
+    #fbfbfd;
+}
+
+/* Light stage C — mint / sky wash */
+:root:root :is(
+  .es-spine-journey-section, .work-archive-section,
+  .vision-proof, .lab-archive-section, .cred-education-section
+) {
+  background:
+    radial-gradient(50% 50% at 0% 10%, rgba(52, 199, 89, 0.07), transparent 60%),
+    radial-gradient(55% 55% at 100% 60%, rgba(0, 122, 255, 0.09), transparent 62%),
+    #f5f5f7;
+}
+
+/* Connect is one continuous stage */
+:root:root .con-page {
+  background:
+    radial-gradient(50% 40% at 0% 0%, rgba(0, 122, 255, 0.1), transparent 60%),
+    radial-gradient(45% 35% at 100% 18%, rgba(175, 82, 222, 0.09), transparent 60%),
+    radial-gradient(50% 40% at 20% 60%, rgba(90, 200, 250, 0.08), transparent 60%),
+    radial-gradient(50% 40% at 90% 92%, rgba(255, 55, 95, 0.06), transparent 60%),
+    #f5f5f7;
+}
+
+/* Dark keynote stages */
+:root:root :is(
+  .es-silicon-section, .es-vision-dark-section,
+  .wk-console-section, .work-lessons-section,
+  .exp-titanium-console,
+  .vision-shift, .vision-future,
+  .lab-loop-titanium,
+  .cred-closing
+) {
+  background:
+    radial-gradient(70% 55% at 50% -12%, rgba(94, 92, 230, 0.32), transparent 62%),
+    radial-gradient(40% 40% at 100% 85%, rgba(0, 122, 255, 0.16), transparent 62%),
+    radial-gradient(35% 35% at 0% 70%, rgba(191, 90, 242, 0.12), transparent 62%),
+    #000000;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   2. GLASS CARDS
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* Light glass — large surfaces */
+:root:root :is(
+  .es-apple-duo-card.theme-pearl, .es-ik-card.theme-light, .es-doc-stage-card, .es-sc-card,
+  .es-sj-card, .mob-fs-card, .mob-acc-item,
+  .wk-duo-card.theme-pearl, .wk-bento-card, .archive-card, .wk-mob-card,
+  .exp-theater-bento, .artifact-card-container,
+  .vs-belief-card, .vp-item, .vs-pipe-stage, .vpr-item, .vs-mob-acc-item,
+  .lab-spatial-bento, .lab-vega-bento, .pub-card, .archive-item-card,
+  .cred-hero-index, .cred-stage-card, .cred-vault-card, .cred-edu-pill-card,
+  .ch-availability, .cp-container, .cf-form-wrapper, .cx-response
+) {
+  background: var(--lg-fill);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none; /* glass look comes from fill + lit edge — no GPU blur */
+  border: 1px solid var(--lg-edge);
+  box-shadow: var(--lg-shadow);
+  transition:
+    background 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.5s ease;
+}
+
+:root:root :is(
+  .es-apple-duo-card.theme-pearl, .es-ik-card.theme-light, .es-doc-stage-card, .es-sc-card,
+  .wk-duo-card.theme-pearl, .wk-bento-card, .exp-theater-bento,
+  .lab-spatial-bento, .lab-vega-bento, .cred-stage-card, .cf-form-wrapper
+) {
+  border-radius: 32px;
+}
+
+:root:root :is(
+  .es-sj-card, .archive-card, .artifact-card-container, .vs-belief-card, .vp-item,
+  .vpr-item, .pub-card, .archive-item-card, .cred-vault-card, .cred-edu-pill-card,
+  .ch-availability, .cp-container, .cx-response, .es-ik-card.theme-light,
+  .mob-fs-card, .wk-mob-card
+) {
+  border-radius: 26px;
+}
+
+@media (hover: hover) {
+  :root:root :is(
+    .es-apple-duo-card.theme-pearl, .es-ik-card.theme-light, .es-sj-card,
+    .wk-duo-card.theme-pearl, .wk-bento-card, .archive-card,
+    .artifact-card-container, .vs-belief-card, .vp-item, .vpr-item,
+    .pub-card, .archive-item-card, .cred-vault-card, .cred-edu-pill-card,
+    .cp-container, .cx-response
+  ):hover {
+    background: var(--lg-fill-hover);
+    box-shadow: var(--lg-shadow-hover);
+  }
+}
+
+/* Light glass — small tiles (stats, metrics, telemetry) */
+:root:root :is(
+  .wk-tel-item, .exp-kpi-card, .exp-tb-metric-box, .vm-item, .cg-item,
+  .es-adl-active-readout, .wk-lb-active-readout, .es-sj-active-readout,
+  .mob-fs-note, .wk-mob-note, .cred-edu-row
+) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.5));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none; /* glass look comes from fill + lit edge — no GPU blur */
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 1px rgba(15, 23, 60, 0.04),
+    0 10px 24px -14px rgba(28, 38, 90, 0.18);
+}
+
+/* Connect grouped list keeps its own phone layout; glass tiles from tablet up */
+@media (min-width: 561px) {
+  :root:root .csig-item {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.5));
+      -webkit-backdrop-filter: none;
+  backdrop-filter: none; /* glass look comes from fill + lit edge — no GPU blur */
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    border-radius: 20px;
+    box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(15, 23, 60, 0.04), 0 10px 24px -14px rgba(28, 38, 90, 0.18);
+  }
+}
+@media (max-width: 560px) {
+  :root:root .csig-list {
+    background: var(--lg-fill);
+      -webkit-backdrop-filter: none;
+  backdrop-filter: none; /* glass look comes from fill + lit edge — no GPU blur */
+    border: 1px solid var(--lg-edge);
+    box-shadow: var(--lg-shadow);
+  }
+}
+
+/* Dark glass */
+:root:root :is(
+  .es-apple-duo-card.theme-obsidian, .es-ik-card.theme-dark, .es-sv-panel, .es-vp-card, .mob-cap-inspector,
+  .wk-duo-card.theme-obsidian, .wk-console-panel, .lesson-card,
+  .exp-stage-card,
+  .vs-display-card, .vfi-item,
+  .lab-loop-card,
+  .fsig-preview-frame, .fsig-studio-spec
+) {
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgba(255, 255, 255, 0.06), transparent 50%),
+    var(--lg-dfill),
+    #0b0b0f;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none; /* glass look comes from fill + lit edge — no GPU blur */
+  border: 1px solid var(--lg-dedge);
+  box-shadow: var(--lg-dshadow);
+}
+:root:root :is(.es-apple-duo-card.theme-obsidian, .wk-duo-card.theme-obsidian, .wk-console-panel, .exp-stage-card, .vs-display-card, .lab-loop-card, .es-sv-panel) {
+  border-radius: 32px;
+}
+:root:root :is(.es-vp-card, .lesson-card, .vfi-item, .es-ik-card.theme-dark) {
+  border-radius: 26px;
+}
+:root:root :is(.theme-obsidian .es-adl-active-readout, .theme-obsidian .wk-lb-active-readout) {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   3. CAPSULES (buttons)
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* Primary — glossy graphite (on light stages) */
+:root:root :is(
+  .es-hero-btn-primary, .es-mobile-btn-primary, .mob-btn-solid,
+  .work-btn-primary, .wk-mob-btn-primary, .work-btn-cta, .wk-bc-link-primary,
+  .exp-black-pill,
+  .vc-cta,
+  .lab-cta-button,
+  .cf-submit, .cx-cta-link, .cp-copy-btn
+) {
+  background: linear-gradient(180deg, #3a3a3c 0%, #1d1d1f 48%, #000000 100%);
+  color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.85);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 12px 26px -12px rgba(0, 0, 0, 0.55);
+  transition: box-shadow 0.35s ease, filter 0.35s ease, background 0.35s ease;
+}
+:root:root :is(
+  .es-hero-btn-primary, .es-mobile-btn-primary, .mob-btn-solid,
+  .work-btn-primary, .wk-mob-btn-primary, .work-btn-cta, .wk-bc-link-primary,
+  .exp-black-pill, .vc-cta, .lab-cta-button, .cf-submit, .cx-cta-link, .cp-copy-btn
+):hover {
+  filter: brightness(1.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 4px rgba(0, 0, 0, 0.2),
+    0 18px 34px -12px rgba(0, 0, 0, 0.55),
+    0 0 0 4px rgba(0, 113, 227, 0.12);
+}
+
+/* Primary on dark stages — pearl white */
+:root:root :is(
+  .exp-white-pill, .wk-btn-white-pill, .cred-cta,
+  .es-vision-dark-section .es-vision-btn-primary
+) {
+  background: linear-gradient(180deg, #ffffff 0%, #ececf0 100%);
+  color: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+    0 14px 34px -12px rgba(255, 255, 255, 0.28);
+}
+
+/* Secondary — clear glass (light stages) */
+:root:root :is(
+  .es-hero-btn-secondary, .es-hero-btn-tertiary, .es-mobile-btn-secondary, .mob-btn-ghost,
+  .work-btn-secondary, .wk-mob-btn-secondary,
+  .exp-outline-pill,
+  .es-contact-link-pill,
+  .pub-ext-link, .arc-view-btn, .cxe-link,
+  .es-company-work-section .es-vision-btn-primary
+) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.5));
+  color: #1d1d1f;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none; /* glass look comes from fill + lit edge — no GPU blur */
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 1px rgba(15, 23, 60, 0.07),
+    0 8px 20px -12px rgba(28, 38, 90, 0.28);
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+:root:root :is(
+  .es-hero-btn-secondary, .es-hero-btn-tertiary, .es-mobile-btn-secondary, .mob-btn-ghost,
+  .work-btn-secondary, .wk-mob-btn-secondary, .exp-outline-pill, .es-contact-link-pill,
+  .pub-ext-link, .arc-view-btn, .cxe-link
+):hover {
+  background: #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 1px rgba(15, 23, 60, 0.08),
+    0 14px 28px -14px rgba(28, 38, 90, 0.35);
+}
+
+/* Secondary — smoked glass (dark stages / dark cards) */
+:root:root :is(
+  .exp-ghost-pill, .wk-btn-dark-ghost,
+  .es-vision-dark-section .es-vision-btn-secondary
+) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  color: #f5f5f7;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none; /* glass look comes from fill + lit edge — no GPU blur */
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 24px -12px rgba(0, 0, 0, 0.6);
+}
+:root:root :is(.exp-ghost-pill, .wk-btn-dark-ghost, .es-vision-dark-section .es-vision-btn-secondary):hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   4. SEGMENTED CONTROLS (iOS)
+   ────────────────────────────────────────────────────────────────────────── */
+:root:root :is(.mob-seg-control, .wk-mob-seg, .es-doc-tabs),
+:root:root :has(> .lsc-seg-btn) {
+  background: rgba(118, 118, 128, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  padding: 4px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none; /* glass look comes from fill + lit edge — no GPU blur */
+}
+:root:root :is(.mob-seg-btn, .wk-mob-seg-btn, .es-doc-tab-btn, .lsc-seg-btn) {
+  border-radius: 999px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #3a3a3c;
+  transition: background 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, color 0.25s ease;
+}
+:root:root :is(.mob-seg-btn, .wk-mob-seg-btn, .es-doc-tab-btn, .lsc-seg-btn):is(.active, .is-active, [aria-selected="true"], [aria-pressed="true"]) {
+  background: #ffffff;
+  color: #000000;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.04),
+    0 3px 8px rgba(0, 0, 0, 0.12),
+    0 3px 1px rgba(0, 0, 0, 0.04);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   5. CHIP TABS — glass chips, solid when selected
+   ────────────────────────────────────────────────────────────────────────── */
+:root:root :is(
+  .wk-seg-btn, .exp-tab-pill, .exp-id-pill, .vs-pipe-btn, .lab-filter-btn,
+  .cred-tab-btn, .cred-feat-btn, .cf-subject-pill, .wk-jump-btn
+) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.52));
+  color: #1d1d1f;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none; /* glass look comes from fill + lit edge — no GPU blur */
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(15, 23, 60, 0.06), 0 6px 16px -10px rgba(28, 38, 90, 0.25);
+  transition: background 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease, box-shadow 0.35s ease;
+}
+:root:root :is(
+  .wk-seg-btn, .exp-tab-pill, .exp-id-pill, .vs-pipe-btn, .lab-filter-btn,
+  .cred-tab-btn, .cred-feat-btn, .cf-subject-pill, .wk-jump-btn
+):is(.active, .is-active, .primary, [aria-selected="true"]) {
+  background: linear-gradient(180deg, #3a3a3c 0%, #1d1d1f 50%, #000000 100%);
+  color: #ffffff;
+  border-color: rgba(0, 0, 0, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 10px 22px -10px rgba(0, 0, 0, 0.5);
+}
+
+/* Dark-stage chips */
+:root:root :is(.vs-stage-btn, .lab-loop-btn) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  color: rgba(245, 245, 247, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none; /* glass look comes from fill + lit edge — no GPU blur */
+  transition: background 0.35s ease, color 0.25s ease;
+}
+:root:root :is(.vs-stage-btn, .lab-loop-btn):is(.active, .is-active) {
+  background: linear-gradient(180deg, #ffffff, #e9e9ee);
+  color: #000000;
+  border-color: #ffffff;
+  box-shadow: inset 0 1px 0 #ffffff, 0 10px 26px -10px rgba(255, 255, 255, 0.35);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   6. LIST ROWS — selectable glass rows
+   ────────────────────────────────────────────────────────────────────────── */
+:root:root :is(.es-adc-layer-btn, .wk-layer-btn) {
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(15, 23, 60, 0.06);
+  border-radius: 16px;
+  box-shadow: none;
+  transition: background 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+:root:root :is(.es-adc-layer-btn, .wk-layer-btn).active {
+  background: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, 0.86));
+  border-color: rgba(0, 113, 227, 0.28);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 4px rgba(0, 113, 227, 0.07),
+    0 12px 26px -14px rgba(0, 113, 227, 0.4);
+}
+
+/* rows inside obsidian cards + dark-stage rails */
+:root:root :is(
+  .theme-obsidian .es-adc-layer-btn, .theme-obsidian .wk-layer-btn,
+  .es-silicon-tab, .wk-rail-btn, .exp-rail-btn
+) {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  box-shadow: none;
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+:root:root :is(
+  .theme-obsidian .es-adc-layer-btn, .theme-obsidian .wk-layer-btn,
+  .es-silicon-tab, .wk-rail-btn, .exp-rail-btn
+):hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+:root:root :is(
+  .theme-obsidian .es-adc-layer-btn, .theme-obsidian .wk-layer-btn,
+  .es-silicon-tab, .wk-rail-btn, .exp-rail-btn
+).active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 0 4px rgba(41, 151, 255, 0.1),
+    0 16px 34px -16px rgba(41, 151, 255, 0.45);
+}
+
+/* Connect route rows + channel rows */
+:root:root :is(.cr-row, .cs-row) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.48));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none; /* glass look comes from fill + lit edge — no GPU blur */
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(15, 23, 60, 0.05), 0 10px 26px -16px rgba(28, 38, 90, 0.22);
+  transition: background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+:root:root .cr-row.is-active {
+  background: #ffffff;
+  border-color: rgba(0, 113, 227, 0.3);
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 4px rgba(0, 113, 227, 0.08), 0 16px 32px -16px rgba(0, 113, 227, 0.4);
+}
+
+/* Footer systems list */
+:root:root .fsig-work-row {
+  border-radius: 14px;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   7. FIELDS
+   ────────────────────────────────────────────────────────────────────────── */
+:root:root :is(.cf-input, .cf-textarea) {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(15, 23, 60, 0.08);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 60, 0.05);
+  transition: border-color 0.25s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+:root:root :is(.cf-input, .cf-textarea):focus {
+  background: #ffffff;
+  border-color: rgba(0, 113, 227, 0.55);
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.14), inset 0 1px 2px rgba(15, 23, 60, 0.04);
+  outline: none;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   8. DISPLAY TYPOGRAPHY — keynote headlines
+   ────────────────────────────────────────────────────────────────────────── */
+:root:root :is(
+  .es-cw-headline, .es-display-headline, .es-sj-headline, .es-contact-headline,
+  .es-silicon-headline, .es-vision-headline,
+  .wk-section-title, .archive-title, .closing-statement-main, .wk-console-headline, .lessons-headline,
+  .exp-pearl-title, .closing-headline, .exp-console-title,
+  .vp-headline, .vpr-headline, .vc-primary, .vs-shift-title, .vf-primary,
+  .lab-sub-headline, .lab-final-headline, .lab-titanium-title,
+  .cred-stage-heading, .archive-headline, .cc-primary
+) {
+  font-family: var(--lg-font-display);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+/* Hero headlines: tighter, heavier keynote cut */
+:root:root :is(
+  .es-hero-headline, .work-hero-headline, .hero-headline, .vision-hero-headline,
+  .lab-hero-headline, .cred-hero-headline, .ch-headline, .res-hero-headline
+) {
+  font-family: var(--lg-font-display);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Accessibility & fallbacks
+   ────────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --lg-fill: #ffffff;
+    --lg-fill-hover: #ffffff;
+    --lg-dfill: #1c1c1e;
+  }
+}
+
+/* ── Context overrides: controls that live inside dark (obsidian) cards ── */
+:root:root :is(.theme-obsidian, .es-ik-card.theme-dark) :is(.es-vision-btn-primary, .work-btn-primary, .es-hero-btn-primary, .wk-bc-link-primary) {
+  background: linear-gradient(180deg, #ffffff 0%, #ececf0 100%);
+  color: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 14px 34px -12px rgba(255, 255, 255, 0.25);
+}
+:root:root .theme-obsidian :is(.work-btn-secondary, .es-hero-btn-secondary) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 24px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* Selected dark-stage chips are pearl white — their inner labels must flip to ink */
+:root:root :is(.vs-stage-btn, .lab-loop-btn):is(.active, .is-active) :is(span, strong, small, p, div) {
+  color: #1d1d1f;
+}
+:root:root :is(.vs-stage-btn, .lab-loop-btn):is(.active, .is-active) :is(span, strong, small)[class*="num"] {
+  color: #0071e3;
+}
+/* Selected graphite chips on light stages: inner labels flip to white */
+:root:root :is(
+  .wk-seg-btn, .exp-tab-pill, .exp-id-pill, .vs-pipe-btn, .lab-filter-btn,
+  .cred-tab-btn, .cred-feat-btn, .cf-subject-pill
+):is(.active, .is-active) :is(span, strong, small):not([class*="num"]) {
+  color: #ffffff;
+}

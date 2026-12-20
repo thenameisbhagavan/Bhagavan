@@ -1,0 +1,248 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   MOBILE & TABLET REFINEMENTS
+   Phone- and tablet-specific layouts for every page. Everything here lives
+   inside a media query, so laptop / desktop layouts are never affected.
+
+   Breakpoints
+     ≤ 1024px  tablet & small laptop
+     ≤ 760px   phone (portrait) & small tablet
+     ≤ 400px   compact phones (iPhone SE / mini, small Android)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────────────────────────────────
+   0. GLOBAL PHONE FOUNDATIONS
+   ────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  /* No sideways wobble, ever */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  /* Media never exceeds its column */
+  :root main img,
+  :root main video,
+  :root main canvas,
+  :root main iframe {
+    max-width: 100%;
+  }
+
+  /* Legibility floor: Apple never ships body labels under 11px on iPhone */
+  :is(
+    .mhs-key, .mob-fs-pill, .mob-ci-badge, .es-ik-cat, .mob-acc-period,
+    .wk-tel-key, .wk-mob-badge, .wk-cp-tag, .wk-bc-cat, .arc-tag, .lesson-ref,
+    .exp-kpi-label, .exp-tb-zoom-pill, .exp-tb-badge, .exp-tbm-label, .ac-badge,
+    .vs-bc-num, .vpr-tag,
+    .lsc-domain, .lsc-counter, .lsc-spec-label, .vm-key, .pub-card-num, .arc-cat,
+    .cred-artifact-hover, .cvc-provider,
+    .cha-label, .sig-key
+  ) {
+    font-size: 11px !important;
+    letter-spacing: 0.04em;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   1. OVERVIEW
+   ────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  /* Education stage: single column that can actually shrink to the phone */
+  :root .es-doc-stage-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root .es-doc-stage-card > * {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  :root .es-doc-media-side {
+    width: 100%;
+    min-height: 0;
+    max-height: 300px;
+  }
+  :root .es-doc-takeaways {
+    flex-wrap: wrap;
+  }
+  :root .es-doc-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  :root .es-doc-actions > * {
+    justify-content: center;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   2. WORK
+   ────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  :root .wk-console-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root .wk-console-stage > *,
+  :root .wk-console-viewport {
+    min-width: 0;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   3. CONNECT
+   ────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  :root .cf-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root .cf-grid > * {
+    min-width: 0;
+  }
+  :root .cf-input,
+  :root .cf-textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   4. iOS ACTION PATTERNS (all pages)
+   Phones get full-width stacked actions instead of squeezed side-by-side
+   pills, and swipeable strips instead of wrapping tab rows.
+   ────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 560px) {
+  /* Stacked full-width action groups */
+  :root :is(
+    .exp-stage-actions, .exp-tb-doc-actions,
+    .es-hero-actions-group-mobile, .mob-fs-actions,
+    .wk-cp-actions, .wk-mob-actions
+  ) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  :root :is(
+    .exp-stage-actions, .exp-tb-doc-actions,
+    .es-hero-actions-group-mobile, .mob-fs-actions,
+    .wk-cp-actions, .wk-mob-actions
+  ) > * {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Magnetic CTAs: each one owns the full row on a phone */
+  :root main :has(> .magnetic-wrapper) {
+    flex-wrap: wrap;
+  }
+  :root main .magnetic-wrapper {
+    flex: 0 0 auto; /* full-width row in both row- and column-direction parents */
+    width: 100%;
+  }
+  :root main .magnetic-wrapper > :is(button, a) {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  /* Swipeable pill strips (no wrapping, no scrollbar, edge fade) */
+  :root :is(.wk-jump-pills, .cred-vault-tabs, .res-nav-links-row) {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    margin-inline: -18px;
+    padding-inline: 18px;
+    scroll-padding-inline: 18px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 28px), transparent);
+  }
+  :root :is(.wk-jump-pills, .cred-vault-tabs, .res-nav-links-row)::-webkit-scrollbar {
+    display: none;
+  }
+  :root :is(.wk-jump-pills, .cred-vault-tabs, .res-nav-links-row) > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+
+  /* Chips never break mid-label */
+  :root :is(.mob-fs-chip, .wk-mob-chip) {
+    white-space: nowrap;
+  }
+  :root :is(.mob-fs-chips, .wk-mob-chips) {
+    flex-wrap: wrap;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   5. EXPERIENCE
+   ────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 560px) {
+  /* Hero KPIs → iOS widget tiles: icon chip on top, value, label */
+  :root .exp-kpi-card {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 18px;
+  }
+  :root .exp-kpi-card > svg {
+    box-sizing: content-box;
+    padding: 7px;
+    border-radius: 10px;
+    background: rgba(0, 113, 227, 0.08);
+  }
+  :root .exp-kpi-val {
+    font-size: 15px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  :root .exp-kpi-label {
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   6. CONNECT
+   ────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 560px) {
+  /* "Current signal" → iOS grouped list: one row per signal, full width */
+  :root .csig-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+  }
+  :root .csig-item {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: start;
+    gap: 6px;
+    padding: 14px 16px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  :root .csig-item + .csig-item {
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  :root .csig-content {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  :root .csig-desc {
+    font-size: 12px;
+    line-height: 1.45;
+    letter-spacing: 0.03em;
+  }
+}

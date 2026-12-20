@@ -9,6 +9,7 @@ import { LoadingProvider, useLoading } from "./context/LoadingContext";
 import BrandLoader from "./components/BrandLoader";
 import { RouteTransitionProvider } from "./components/transitions/RouteTransition";
 import "./styles/motion.css";
+import { PageFrame } from "./motion/AppleExperience";
 
 // LAZY-LOADED CORE EXPERIENCES
 const Overview = lazy(() => import("./pages/Overview"));
@@ -68,7 +69,7 @@ const ScrollToTop = () => {
 // Lightweight, seamless Suspense fallback using the Bhagavan Signature Brand Loader
 const LazyRoute = ({ children }) => (
   <Suspense fallback={<BrandLoader mode="route" label="TheNameIsBhagavan" />}>
-    {children}
+    <PageFrame>{children}</PageFrame>
   </Suspense>
 );
 

@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { m as Motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useRef } from "react";
+import { m as Motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import {
   X,
   ArrowRight,
@@ -9,16 +9,16 @@ import {
   Terminal,
   Brain,
   ShieldCheck,
-  Sparkles,
-  Award,
   Users,
+  Check,
+  Eye,
+  ChevronRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import SEO from "../components/SEO";
 import BrandSignature from "../components/BrandSignature";
-import Reveal from "../components/motion/Reveal";
-import MagneticLink from "../components/motion/MagneticLink";
 import AppreciationLetterModal from "../components/AppreciationLetterModal";
+import "../styles/ApplePages.css";
 import "../styles/Experience.css";
 
 import studyOwlCert from "../assets/cert-studyowl.png";
@@ -32,44 +32,54 @@ import pbrLetterImg from "../assets/pbr-vits-appreciation-letter.png";
 import dvAssessmentImg from "../assets/datavalley-assessment-platform.png";
 import dvLabsHeroImg from "../assets/dvlabs-hero.jpg";
 
+const EASE = [0.16, 1, 0.3, 1];
+
 const ROLE_PILLARS = [
   {
     id: "01",
     tab: "Engineering",
+    tone: "blue",
+    icon: Terminal,
     title: "DV Labs Product Engineering",
     role: "Developer & AI Solutions · Data Valley",
     desc: "Designing and engineering full-stack web modules with Next.js App Router, React 19, TypeScript, and MongoDB Atlas, powering milestone-locked capstone pipelines and AI viva defense.",
-    telemetry: "NEXT.JS 15 · MONGODB ATLAS · VIVA WORKFLOWS",
+    telemetry: "Next.js 15 · MongoDB Atlas · Viva Workflows",
     img: dvLabsHeroImg,
     stack: ["Next.js", "React 19", "TypeScript", "MongoDB Atlas"],
   },
   {
     id: "02",
     tab: "Assessment",
+    tone: "purple",
+    icon: ShieldCheck,
     title: "Assessment & Evaluation Canvas",
     role: "End-to-End Platform Architect",
     desc: "Built 40-question synchronized testing UI, HTTP-only JWT session binding, continuous background delta auto-sync (/api/assessment/sync), and server-authoritative evaluation.",
-    telemetry: "DELTA SYNC · PROCTORED · SERVER SCORING",
+    telemetry: "Delta Sync · Proctored · Server Scoring",
     img: dvAssessmentImg,
     stack: ["JWT Auth", "REST Sync", "Next.js", "Server Scoring"],
   },
   {
     id: "03",
     tab: "Training",
+    tone: "green",
+    icon: Brain,
     title: "Data Science & Applied AI Cohorts",
     role: "Technical Educator · Data Valley",
     desc: "Delivering project-based engineering cohorts across Python, Pandas, NumPy, Scikit-learn, Deep Learning, NLP, RAG architectures, and Generative AI workflows.",
-    telemetry: "PYTHON · ML / DL · GENERATIVE AI",
+    telemetry: "Python · ML / DL · Generative AI",
     img: datavalleyImg,
     stack: ["Python", "Scikit-learn", "Deep Learning", "Generative AI"],
   },
   {
     id: "04",
     tab: "Outreach",
+    tone: "orange",
+    icon: Users,
     title: "Campus Keynotes & Workshops",
     role: "Invited Technical Speaker",
     desc: "Leading intensive campus training workshops (150–300+ students at PACE Ongole) and technical sessions on AI innovation (PBR VITS Kavali, honored by IQAC letter).",
-    telemetry: "300+ STUDENTS · IQAC APPRECIATED",
+    telemetry: "300+ Students · IQAC Appreciated",
     img: pbrTalkPhoto,
     stack: ["Prompt Engineering", "Agentic AI", "System Architecture"],
   },
@@ -78,71 +88,74 @@ const ROLE_PILLARS = [
 const FIELD_STAGES = [
   {
     id: "pbr",
-    badge: "STAGE 01 · INVITED TECHNICAL TALK",
+    label: "PBR VITS Talk",
+    badge: "Invited Technical Talk",
     institution: "P.B.R. Visvodaya Institute of Technology & Science (Autonomous)",
     location: "Kavali · October 2026",
     headline: "AI Innovation & Startup Opportunities",
     summary:
       "Addressed final-year CSE (AI/ML & Data Science) cohorts on applied RAG architectures, LLM deployment economics, and building resilient startup systems—recognized via official IQAC Letter of Appreciation.",
     metrics: [
-      { label: "AUDIENCE", value: "IV-Year CSE & AI" },
-      { label: "RECOGNITION", value: "Official IQAC Letter" },
+      { label: "Audience", value: "IV-Year CSE & AI" },
+      { label: "Recognition", value: "Official IQAC Letter" },
     ],
     img: pbrTalkPhoto,
     imgAlt: "Technical talk at PBR VITS Kavali",
     docImg: pbrLetterImg,
     hasLetterModal: true,
     pillars: [
-      "Real-World AI Innovation & Startup Viability",
-      "Applied ML/NLP & RAG System Economics",
-      "Career Architecture & Portfolio Signals",
-      "Production Deployment Beyond Tutorials",
+      "Real-world AI innovation & startup viability",
+      "Applied ML/NLP & RAG system economics",
+      "Career architecture & portfolio signals",
+      "Production deployment beyond tutorials",
     ],
   },
   {
     id: "pace",
-    badge: "STAGE 02 · ONE-WEEK HANDS-ON WORKSHOP",
+    label: "PACE Workshop",
+    badge: "One-Week Hands-On Workshop",
     institution: "PACE Institute of Technology & Sciences",
     location: "Ongole, Andhra Pradesh",
     headline: "Generative AI & Prompt Engineering Bootcamp",
     summary:
       "Led an intensive week-long applied workshop for 150–300+ engineering students covering structured prompting, RAG context retrieval, AI agent workflows, and rapid product prototyping.",
     metrics: [
-      { label: "COHORT SCALE", value: "150–300+ Students" },
-      { label: "FORMAT", value: "Hands-On Labs" },
+      { label: "Cohort scale", value: "150–300+ Students" },
+      { label: "Format", value: "Hands-On Labs" },
     ],
     img: paceImg,
     imgAlt: "Generative AI workshop at PACE Ongole",
     docImg: null,
     hasLetterModal: false,
     pillars: [
-      "Deterministic Prompt Frameworks",
-      "Tool Calling & Multi-Step Agent Loops",
-      "Live Python & LLM API Integration",
-      "Student Capstone Concept Validation",
+      "Deterministic prompt frameworks",
+      "Tool calling & multi-step agent loops",
+      "Live Python & LLM API integration",
+      "Student capstone concept validation",
     ],
   },
   {
     id: "dv",
-    badge: "STAGE 03 · INDUSTRY TRAINING PRACTICE",
+    label: "Data Valley Batch",
+    badge: "Industry Training Practice",
     institution: "Data Valley Training, Placements & IT Solutions",
     location: "Vijayawada · Aug 2026 – Present",
     headline: "Full-Stack Engineering & Applied Data Science Mentorship",
     summary:
       "Bridging software development and structured cohort delivery—guiding students through Python backends, MongoDB schemas, machine learning baselines, and capstone viva defenses.",
     metrics: [
-      { label: "TENURE", value: "Aug 2026 – Present" },
-      { label: "FOCUS", value: "Code + AI Cohorts" },
+      { label: "Tenure", value: "Aug 2026 – Present" },
+      { label: "Focus", value: "Code + AI Cohorts" },
     ],
     img: datavalleyImg,
     imgAlt: "Data Valley Data Science and AI batch completion",
     docImg: null,
     hasLetterModal: false,
     pillars: [
-      "Python, Pandas & Feature Engineering",
-      "FastAPI, Flask & React Full-Stack Labs",
-      "Capstone Milestone Reviews & Debugging",
-      "Technical Interview Readiness",
+      "Python, Pandas & feature engineering",
+      "FastAPI, Flask & React full-stack labs",
+      "Capstone milestone reviews & debugging",
+      "Technical interview readiness",
     ],
   },
 ];
@@ -198,24 +211,44 @@ function ArtifactViewer({ isOpen, onClose, imgSrc, imgAlt }) {
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
   return (
-    <div className="artifact-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
-      <button className="am-close-btn" onClick={onClose} aria-label="Close viewer">
-        <X size={22} />
-      </button>
-      <div className="am-modal-content" onClick={(e) => e.stopPropagation()}>
-        <div className="am-modal-header">VERIFIED ARTIFACT</div>
-        <img src={imgSrc} alt={imgAlt} className="am-modal-img" />
-      </div>
-    </div>
+    <AnimatePresence>
+      {isOpen && (
+        <Motion.div
+          className="ap-modal-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Verified artifact viewer"
+        >
+          <Motion.div
+            className="ap-modal-card"
+            initial={{ opacity: 0, scale: 0.96, y: 14 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 10 }}
+            transition={{ duration: 0.25, ease: EASE }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+              <span className="ap-card-kicker">Verified artifact</span>
+              <button type="button" className="ap-modal-close" onClick={onClose} aria-label="Close viewer">
+                <X size={18} />
+              </button>
+            </div>
+            <img src={imgSrc} alt={imgAlt} className="exp-modal-img" />
+          </Motion.div>
+        </Motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
 export default function Experience() {
   const heroRef = useRef(null);
-  const darkConsoleRef = useRef(null);
+  const reduce = useReducedMotion();
 
   const [activeIdentity, setActiveIdentity] = useState("dual");
   const [activePillarIdx, setActivePillarIdx] = useState(0);
@@ -223,20 +256,21 @@ export default function Experience() {
   const [viewerState, setViewerState] = useState({ isOpen: false, src: "", alt: "" });
   const [isLetterModalOpen, setIsLetterModalOpen] = useState(false);
 
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const cardY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -32]);
+
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
 
-  const handleSpotlight = useCallback((ref, varX, varY) => (e) => {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    ref.current.style.setProperty(varX, `${e.clientX - rect.left}px`);
-    ref.current.style.setProperty(varY, `${e.clientY - rect.top}px`);
-  }, []);
-
   const openViewer = (src, alt) => setViewerState({ isOpen: true, src, alt });
   const closeViewer = () => setViewerState((prev) => ({ ...prev, isOpen: false }));
-  const scrollToStage = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+
+  const rise = (delay) => ({
+    initial: { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.85, ease: EASE, delay },
+  });
 
   const currentPillar = ROLE_PILLARS[activePillarIdx];
   const currentField = FIELD_STAGES[activeFieldIdx];
@@ -261,226 +295,209 @@ export default function Experience() {
         onClose={() => setIsLetterModalOpen(false)}
       />
 
-      <div className="exp-evolution-page">
-        {/* ============================================================
-            ACT 01 — APPLE PEARL EXPERIENCE HERO & TELEMETRY
-            ============================================================ */}
-        <section
-          ref={heroRef}
-          onMouseMove={handleSpotlight(heroRef, "--emx", "--emy")}
-          className="exp-evolution-hero"
-          data-nav-theme="light"
-        >
-          <div className="exp-hero-spotlight" aria-hidden="true" />
-          <div className="evo-bounds">
-            <Reveal y={14} duration={0.7}>
-              <div className="hero-badge">
-                <span className="exp-live-dot" aria-hidden="true" />
-                DATA VALLEY TRAINING, PLACEMENTS &amp; IT SOLUTIONS &middot; VIJAYAWADA
-              </div>
-            </Reveal>
+      <div className="ap-page">
+        {/* ═════════ 1 · SPLIT HERO WITH LIVE ROLE SPOTLIGHT ═════════ */}
+        <section ref={heroRef} className="ap-hero-wrap" data-nav-theme="light">
+          <div className="ap-hero-split">
+            <div>
+              <Motion.p className="ap-eyebrow" {...rise(0.05)}>
+                <span className="ap-live" aria-hidden="true" />
+                Data Valley · Vijayawada · Aug 2026 – Present
+              </Motion.p>
 
-            <Motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="hero-headline"
-            >
-              Engineering Real Systems.<br />
-              <span className="exp-hl-muted">Teaching How They Work.</span>
-            </Motion.h1>
+              <h1 className="ap-hero-title">
+                <Motion.span className="ap-line" {...rise(0.12)}>Engineering systems.</Motion.span>
+                <Motion.span className="ap-line ap-gradient" {...rise(0.22)}>Teaching how they work.</Motion.span>
+              </h1>
 
-            <p className="hero-sub">
-              Combining full-stack product engineering (DV Labs, FastAPI, Next.js 15, MongoDB) with structured cohort instruction in Python, Machine Learning, and Generative AI.
-            </p>
+              <Motion.p className="ap-hero-sub" {...rise(0.32)}>
+                Combining full-stack product engineering (DV Labs, FastAPI, Next.js 15, MongoDB) with structured cohort instruction in Python, Machine Learning, and Generative AI.
+              </Motion.p>
 
-            {/* Dual-Identity Switcher */}
-            <div className="exp-identity-bar">
-              {[
-                { id: "dual", label: "Combined Practice" },
-                { id: "eng", label: "Software & AI Engineering" },
-                { id: "edu", label: "Technical Education" },
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveIdentity(item.id);
-                    if (item.id === "eng") setActivePillarIdx(0);
-                    if (item.id === "edu") setActivePillarIdx(2);
-                  }}
-                  className={`exp-id-pill ${activeIdentity === item.id ? "active" : ""}`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="exp-kpi-grid">
-              <div className="exp-kpi-card">
-                <Terminal size={16} color="#0071e3" />
-                <div>
-                  <span className="exp-kpi-val">Aug 2026 &ndash; Present</span>
-                  <span className="exp-kpi-label">DEVELOPER &amp; TRAINER · DATA VALLEY</span>
-                </div>
-              </div>
-              <div className="exp-kpi-card">
-                <Users size={16} color="#0071e3" />
-                <div>
-                  <span className="exp-kpi-val">300+ Students</span>
-                  <span className="exp-kpi-label">CAMPUS BOOTCAMPS &amp; TALKS</span>
-                </div>
-              </div>
-              <div className="exp-kpi-card">
-                <Award size={16} color="#34c759" />
-                <div>
-                  <span className="exp-kpi-val">IQAC Recognized</span>
-                  <span className="exp-kpi-label">PBR VITS INVITED AI SESSION</span>
-                </div>
-              </div>
-              <div className="exp-kpi-card">
-                <Brain size={16} color="#0071e3" />
-                <div>
-                  <span className="exp-kpi-val">04 Internships</span>
-                  <span className="exp-kpi-label">STUDYOwl · BLACKBUCKS · HELSON · SB</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Sticky Quick-Jump Dock */}
-        <div className="apple-mobile-dock" role="navigation" aria-label="Experience Stages">
-          {[
-            { id: "01", label: "Role Console", target: "role-console" },
-            { id: "02", label: "Field Proof", target: "field-theater" },
-            { id: "03", label: "Internships", target: "internships" },
-          ].map((st) => (
-            <button
-              key={st.id}
-              type="button"
-              className="apple-dock-chip"
-              onClick={() => scrollToStage(st.target)}
-            >
-              <span className="apple-dock-chip-num">{st.id}</span>
-              <span>{st.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* ============================================================
-            ACT 02 — DARK TITANIUM ACTIVE ROLE CONSOLE
-            ============================================================ */}
-        <section
-          id="role-console"
-          ref={darkConsoleRef}
-          onMouseMove={handleSpotlight(darkConsoleRef, "--dmx", "--dmy")}
-          className="exp-titanium-console"
-          data-nav-theme="dark"
-        >
-          <div className="exp-console-spotlight" aria-hidden="true" />
-          <div className="evo-bounds exp-console-inner">
-            <div className="exp-console-header">
-              <span className="exp-console-eyebrow">01 &middot; PRIMARY PRACTICE STAGE</span>
-              <h2 className="exp-console-title">
-                Developer &amp; Data Science Trainer.
-              </h2>
-              <p className="exp-console-sub">
-                Data Valley Training, Placements &amp; IT Solutions, Vijayawada &middot; August 2026 &ndash; Present
-              </p>
-            </div>
-
-            <div className="exp-console-grid">
-              <div className="exp-console-rail" role="tablist" aria-label="Role Pillars">
-                {ROLE_PILLARS.map((pillar, idx) => {
-                  const isActive = activePillarIdx === idx;
-                  return (
+              <Motion.div style={{ marginTop: 26 }} {...rise(0.4)}>
+                <div className="ap-segmented" role="tablist" aria-label="Practice Identity">
+                  {[
+                    { id: "dual", label: "Combined Practice" },
+                    { id: "eng", label: "Software & AI Engineering" },
+                    { id: "edu", label: "Technical Education" },
+                  ].map((item) => (
                     <button
-                      key={pillar.id}
+                      key={item.id}
                       type="button"
                       role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActivePillarIdx(idx)}
-                      className={`exp-rail-btn ${isActive ? "active" : ""}`}
+                      aria-selected={activeIdentity === item.id}
+                      onClick={() => {
+                        setActiveIdentity(item.id);
+                        if (item.id === "eng") setActivePillarIdx(0);
+                        if (item.id === "edu") setActivePillarIdx(2);
+                      }}
+                      className={`ap-seg-btn ${activeIdentity === item.id ? "is-active" : ""}`}
                     >
-                      <span className="exp-rb-num">{pillar.id}</span>
-                      <div className="exp-rb-text">
-                        <span className="exp-rb-title">{pillar.title}</span>
-                        <span className="exp-rb-role">{pillar.role}</span>
-                      </div>
-                      <ArrowRight size={14} className="exp-rb-arrow" />
+                      {item.label}
                     </button>
-                  );
-                })}
-              </div>
+                  ))}
+                </div>
+              </Motion.div>
 
-              <div className="exp-console-stage">
-                <AnimatePresence mode="wait">
-                  <Motion.div
-                    key={currentPillar.id}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                    className="exp-stage-card"
-                  >
-                    <div className="exp-stage-media">
-                      <img
-                        src={currentPillar.img}
-                        alt={currentPillar.title}
-                        className="exp-stage-img"
-                      />
-                      <div className="exp-stage-hud">
-                        <span className="exp-blue-dot" aria-hidden="true" />
-                        <span>{currentPillar.telemetry}</span>
-                      </div>
-                    </div>
+              <Motion.div className="ap-ctas" {...rise(0.46)}>
+                <a className="ap-btn ap-btn-primary" href="#role-console">
+                  Inspect practice
+                </a>
+                <Link className="ap-btn ap-btn-secondary" to="/resume">
+                  View résumé
+                </Link>
+              </Motion.div>
 
-                    <div className="exp-stage-body">
-                      <h3 className="exp-stage-title">{currentPillar.title}</h3>
-                      <p className="exp-stage-desc">{currentPillar.desc}</p>
-
-                      <div className="exp-stage-stack">
-                        {currentPillar.stack.map((tech) => (
-                          <span key={tech} className="exp-stage-chip">{tech}</span>
-                        ))}
-                      </div>
-
-                      <div className="exp-stage-actions">
-                        <Link to="/work/dv-labs-platform" className="exp-white-pill">
-                          <span>Inspect DV Labs</span>
-                          <ArrowRight size={14} />
-                        </Link>
-                        <a
-                          href="https://dvlabs.datavalley.ai/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="exp-ghost-pill"
-                        >
-                          <span>Visit Platform</span>
-                          <ArrowUpRight size={14} />
-                        </a>
-                      </div>
-                    </div>
-                  </Motion.div>
-                </AnimatePresence>
-              </div>
+              <Motion.dl className="ap-stats" {...rise(0.54)}>
+                <div><dd>300+</dd><dt>Students trained</dt></div>
+                <div><dd>IQAC</dd><dt>Official recognition</dt></div>
+                <div><dd>4</dd><dt>Verified internships</dt></div>
+              </Motion.dl>
             </div>
+
+            <Motion.div
+              className="ap-stage-shell"
+              style={{ y: cardY }}
+              initial={{ opacity: 0, y: 40, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 1.0, ease: EASE, delay: 0.25 }}
+            >
+              <div className="ap-glow" aria-hidden="true" />
+              <div className="exp-hero-card">
+                <div className="exp-hero-media">
+                  <AnimatePresence mode="wait">
+                    <Motion.img
+                      key={currentPillar.id}
+                      src={currentPillar.img}
+                      alt={currentPillar.title}
+                      initial={{ opacity: 0.35 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0.35 }}
+                      transition={{ duration: 0.25 }}
+                    />
+                  </AnimatePresence>
+                </div>
+                <div className="exp-media-bar">
+                  <span className="ap-live" aria-hidden="true" />
+                  <span>{currentPillar.telemetry}</span>
+                </div>
+
+                <div className="exp-hero-card-body">
+                  <span className="exp-hero-card-kicker">{currentPillar.role}</span>
+                  <h2 className="exp-hero-card-title">{currentPillar.title}</h2>
+                  <p className="exp-hero-card-desc">{currentPillar.desc}</p>
+                  <div className="ap-chips" style={{ marginTop: 14 }}>
+                    {currentPillar.stack.map((tech) => (
+                      <span key={tech} className="ap-chip">{tech}</span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </Motion.div>
           </div>
         </section>
 
-        {/* ============================================================
-            ACT 03 — INTERACTIVE FIELD IMPACT THEATER (PBR VITS & PACE)
-            ============================================================ */}
-        <section id="field-theater" className="exp-theater-section" data-nav-theme="light">
-          <div className="evo-bounds">
-            <div className="exp-theater-top">
+        {/* ═════════ 2 · PRIMARY PRACTICE PILLARS ═════════ */}
+        <section id="role-console" className="ap-section ap-section-white" data-nav-theme="light">
+          <div className="ap-bounds">
+            <p className="ap-kicker">Primary practice</p>
+            <h2 className="ap-h2">Developer &amp; Data Science Trainer.</h2>
+            <p className="ap-section-sub">
+              Data Valley Training, Placements &amp; IT Solutions, Vijayawada · August 2026 – Present. Select any pillar to inspect deliverables.
+            </p>
+
+            <div className="ap-bento-4" role="tablist" aria-label="Role Pillars">
+              {ROLE_PILLARS.map((pillar, idx) => {
+                const Icon = pillar.icon;
+                const isSelected = activePillarIdx === idx;
+                return (
+                  <button
+                    key={pillar.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setActivePillarIdx(idx)}
+                    className={`ap-bento-card ap-bento-card-clickable tone-${pillar.tone} ${isSelected ? "is-active" : ""}`}
+                  >
+                    <span className="ap-icon-tile">
+                      <Icon size={20} strokeWidth={2} />
+                    </span>
+                    <span className="ap-card-kicker">{pillar.id} · {pillar.tab}</span>
+                    <h3 className="ap-card-title">{pillar.title}</h3>
+                    <span className="ap-card-meta">
+                      {isSelected ? "Active pillar" : "Inspect pillar"} <ArrowRight size={13} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <AnimatePresence mode="wait">
+              <Motion.div
+                key={currentPillar.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: EASE }}
+                className="ap-card exp-role-detail"
+              >
+                <div>
+                  <span className="ap-card-kicker">{currentPillar.role}</span>
+                  <h3 className="ap-h2" style={{ fontSize: "clamp(26px, 3vw, 36px)", marginTop: 6 }}>
+                    {currentPillar.title}
+                  </h3>
+                  <p className="ap-section-sub" style={{ fontSize: 17, marginTop: 12 }}>
+                    {currentPillar.desc}
+                  </p>
+
+                  <div className="ap-chips" style={{ marginTop: 18 }}>
+                    {currentPillar.stack.map((tech) => (
+                      <span key={tech} className="ap-chip">{tech}</span>
+                    ))}
+                  </div>
+
+                  <div className="ap-ctas" style={{ marginTop: 22 }}>
+                    <Link to="/work/dv-labs-platform" className="ap-btn ap-btn-primary">
+                      Inspect DV Labs <ArrowRight size={15} />
+                    </Link>
+                    <a
+                      href="https://dvlabs.datavalley.ai/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ap-btn ap-btn-secondary"
+                    >
+                      Visit platform <ArrowUpRight size={15} />
+                    </a>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="exp-role-media">
+                    <img src={currentPillar.img} alt={currentPillar.title} />
+                  </div>
+                  <div className="exp-media-bar">
+                    <span className="ap-live" aria-hidden="true" />
+                    <span>{currentPillar.telemetry}</span>
+                  </div>
+                </div>
+              </Motion.div>
+            </AnimatePresence>
+          </div>
+        </section>
+
+        {/* ═════════ 3 · DARK FIELD IMPACT THEATER ═════════ */}
+        <section id="field-theater" className="ap-section ap-section-dark" data-nav-theme="dark">
+          <div className="ap-bounds">
+            <div className="ap-section-head-split">
               <div>
-                <span className="exp-pearl-eyebrow">02 &middot; ACADEMIC OUTREACH &amp; DOCUMENTED IMPACT</span>
-                <h2 className="exp-pearl-title">Evidence across institutions.</h2>
+                <p className="ap-kicker">Academic outreach</p>
+                <h2 className="ap-h2">
+                  Evidence across institutions.
+                  <span className="ap-gradient"> Documented in the field.</span>
+                </h2>
               </div>
 
-              <div className="exp-theater-tabs" role="tablist" aria-label="Field Stage Selector">
+              <div className="ap-segmented" role="tablist" aria-label="Field Stage Selector">
                 {FIELD_STAGES.map((st, idx) => (
                   <button
                     key={st.id}
@@ -488,9 +505,9 @@ export default function Experience() {
                     role="tab"
                     aria-selected={activeFieldIdx === idx}
                     onClick={() => setActiveFieldIdx(idx)}
-                    className={`exp-tab-pill ${activeFieldIdx === idx ? "active" : ""}`}
+                    className={`ap-seg-btn ${activeFieldIdx === idx ? "is-active" : ""}`}
                   >
-                    {idx === 0 ? "PBR VITS Talk" : idx === 1 ? "PACE Workshop" : "Data Valley Batch"}
+                    {st.label}
                   </button>
                 ))}
               </div>
@@ -502,68 +519,67 @@ export default function Experience() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                className="exp-theater-bento"
+                transition={{ duration: 0.28, ease: EASE }}
+                className="exp-field-grid"
               >
-                <div className="exp-tb-media">
+                <div>
                   <button
                     type="button"
-                    className="exp-tb-photo-btn"
+                    className="exp-photo-btn"
                     onClick={() => openViewer(currentField.img, currentField.imgAlt)}
                     aria-label={`Inspect ${currentField.institution} photo`}
                   >
-                    <img
-                      src={currentField.img}
-                      alt={currentField.imgAlt}
-                      className="exp-tb-img"
-                    />
-                    <span className="exp-tb-zoom-pill">VIEW PHOTO ↗</span>
+                    <img src={currentField.img} alt={currentField.imgAlt} />
+                    <span className="exp-zoom-pill">
+                      <Eye size={14} /> View photo
+                    </span>
                   </button>
                 </div>
 
-                <div className="exp-tb-details">
-                  <span className="exp-tb-badge">{currentField.badge}</span>
-                  <h3 className="exp-tb-title">{currentField.headline}</h3>
-                  <p className="exp-tb-org">
-                    {currentField.institution} &middot; {currentField.location}
+                <div>
+                  <span className="ap-period ap-period-dark">
+                    <span className="ap-live-blue" aria-hidden="true" />
+                    {currentField.badge}
+                  </span>
+                  <h3 className="exp-field-title">{currentField.headline}</h3>
+                  <p className="exp-field-org">
+                    {currentField.institution} · {currentField.location}
                   </p>
-                  <p className="exp-tb-summary">{currentField.summary}</p>
+                  <p className="exp-field-summary">{currentField.summary}</p>
 
-                  <div className="exp-tb-metrics">
+                  <div className="exp-metrics-row">
                     {currentField.metrics.map((mItem) => (
-                      <div key={mItem.label} className="exp-tb-metric-box">
-                        <span className="exp-tbm-val">{mItem.value}</span>
-                        <span className="exp-tbm-label">{mItem.label}</span>
+                      <div key={mItem.label} className="exp-metric-box">
+                        <span className="exp-metric-val">{mItem.value}</span>
+                        <span className="exp-metric-lbl">{mItem.label}</span>
                       </div>
                     ))}
                   </div>
 
-                  <div className="exp-tb-pillars">
+                  <ul className="exp-pillars-list">
                     {currentField.pillars.map((p) => (
-                      <span key={p} className="exp-tb-pillar-chip">
-                        <ShieldCheck size={12} color="#0071e3" />
-                        {p}
-                      </span>
+                      <li key={p}>
+                        <Check size={15} strokeWidth={2.4} aria-hidden="true" />
+                        <span>{p}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
 
                   {currentField.hasLetterModal && (
-                    <div className="exp-tb-doc-actions">
+                    <div className="ap-ctas" style={{ marginTop: 24 }}>
                       <button
                         type="button"
                         onClick={() => setIsLetterModalOpen(true)}
-                        className="exp-black-pill apple-pressable"
+                        className="ap-btn ap-btn-dark-solid"
                       >
-                        <FileText size={14} />
-                        <span>View IQAC Appreciation Letter</span>
+                        <FileText size={15} /> View IQAC appreciation letter
                       </button>
                       <button
                         type="button"
                         onClick={() => openViewer(currentField.docImg, "Official PBR VITS Letter")}
-                        className="exp-outline-pill apple-pressable"
+                        className="ap-btn ap-btn-ghost"
                       >
-                        <span>Inspect Document</span>
-                        <ExternalLink size={13} />
+                        Inspect document <ExternalLink size={14} />
                       </button>
                     </div>
                   )}
@@ -573,74 +589,64 @@ export default function Experience() {
           </div>
         </section>
 
-        {/* ============================================================
-            ACT 04 — VERIFIED INTERNSHIP BENTO ARCHIVE
-            ============================================================ */}
-        <section id="internships" className="exp-internships-section" data-nav-theme="light">
-          <div className="evo-bounds">
-            <div className="exp-int-header">
-              <span className="exp-pearl-eyebrow">03 &middot; FOUNDATIONAL INDUSTRY INTERNSHIPS (2024 &ndash; 2025)</span>
-              <h2 className="exp-pearl-title">Verified Engineering Credentials.</h2>
-            </div>
+        {/* ═════════ 4 · VERIFIED INTERNSHIPS (SPEC RECORD LAYOUT) ═════════ */}
+        <section id="internships" className="ap-section ap-section-pearl" data-nav-theme="light">
+          <div className="ap-bounds">
+            <p className="ap-kicker">Foundational internships (2024 – 2025)</p>
+            <h2 className="ap-h2">Verified engineering credentials.</h2>
 
-            <div className="exp-int-grid">
+            <div className="ap-specs">
               {INTERNSHIPS.map((item) => (
-                <div key={item.company} className="artifact-card-container">
-                  <div className="ac-top-meta">
-                    <span className="ac-badge">{item.role.toUpperCase()}</span>
-                    <span className="ac-doc-num">{item.period}</span>
-                  </div>
-                  <h3 className="exp-int-company">{item.company}</h3>
-                  <p className="exp-int-desc">{item.desc}</p>
-                  <button
-                    type="button"
-                    className="artifact-preview-btn"
-                    onClick={() => openViewer(item.cert, item.label)}
-                    aria-label={`Inspect ${item.label}`}
-                  >
-                    <img src={item.cert} alt={item.label} className="artifact-img" loading="lazy" />
-                    <div className="artifact-hover-overlay">
-                      <span>VIEW CERTIFICATE ↗</span>
+                <div key={item.company} className="ap-spec">
+                  <div>
+                    <h3 className="ap-spec-label">{item.company}</h3>
+                    <span className="ap-spec-sub">{item.role}</span>
+                    <div style={{ marginTop: 12 }}>
+                      <span className="ap-period">{item.period}</span>
                     </div>
-                  </button>
+                  </div>
+
+                  <div className="ap-spec-body exp-intern-body">
+                    <p className="exp-intern-desc">{item.desc}</p>
+                    <button
+                      type="button"
+                      className="exp-cert-thumb"
+                      onClick={() => openViewer(item.cert, item.label)}
+                      aria-label={`Inspect ${item.label}`}
+                    >
+                      <img src={item.cert} alt={item.label} loading="lazy" />
+                      <span className="exp-cert-caption">
+                        <span>View certificate</span>
+                        <ArrowUpRight size={14} />
+                      </span>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ============================================================
-            ACT 05 — CLOSING STUDIO SUMMARY
-            ============================================================ */}
-        <section className="exp-closing-section" data-nav-theme="light">
-          <div className="evo-bounds text-center">
-            <h2 className="closing-headline">
-              Engineering Depth.<br />
-              Educational Rigor.
+        {/* ═════════ 5 · CLOSING ═════════ */}
+        <section className="ap-closing" data-nav-theme="dark">
+          <div className="ap-bounds">
+            <h2 className="ap-closing-title">
+              Engineering depth.
+              <span className="ap-gradient"> Educational rigor.</span>
             </h2>
-            <div className="closing-stage-path">
-              <span>SYSTEM ARCHITECTURE</span>
-              <span className="csp-arrow">&rarr;</span>
-              <span>PRODUCTION DEPLOYMENTS</span>
-              <span className="csp-arrow">&rarr;</span>
-              <span className="csp-highlight">DEVELOPMENT + TECHNICAL EDUCATION</span>
-            </div>
-            <p className="closing-subtext">
+            <p className="ap-closing-sub">
               Still building software. Still mentoring the next generation of builders.
             </p>
-            <div className="exp-closing-ctas">
-              <MagneticLink strength={0.2}>
-                <Link to="/work" className="exp-black-pill">
-                  <span>Explore Systems</span>
-                  <ArrowRight size={14} />
-                </Link>
-              </MagneticLink>
-              <MagneticLink strength={0.2}>
-                <Link to="/resume" className="exp-outline-pill">
-                  <Sparkles size={14} />
-                  <span>View Resume</span>
-                </Link>
-              </MagneticLink>
+            <div className="ap-closing-links">
+              <Link to="/work" className="ap-btn ap-btn-primary">
+                Explore systems
+              </Link>
+              <Link to="/resume" className="ap-btn ap-btn-ghost">
+                View résumé
+              </Link>
+              <Link to="/connect" className="ap-text-link ap-text-link-dark">
+                Start a conversation <ChevronRight size={16} strokeWidth={2.2} />
+              </Link>
             </div>
           </div>
         </section>

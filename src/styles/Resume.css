@@ -669,3 +669,151 @@
   height: auto;
   border-radius: 12px;
 }
+
+/* ==========================================================================
+   APPLE MOBILE & SMALL-TABLET REDESIGN (SEGMENTED CV TABS & SPLIT DOWNLOADS)
+   ========================================================================== */
+@media (max-width: 767px) {
+  .res-hero-section {
+    padding-top: calc(var(--nav-height, 44px) + 20px);
+    padding-bottom: 28px;
+  }
+
+  .res-live-section,
+  .res-transcript-section,
+  .res-evidence-section,
+  .res-connection-section {
+    padding: 44px 0 !important;
+  }
+
+  .res-hero-sub {
+    font-size: 14.5px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+
+  .res-hero-tags {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-top: 14px;
+  }
+
+  .res-hero-tags::-webkit-scrollbar {
+    display: none;
+  }
+
+  .res-hero-tags > span {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .res-actions-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .res-actions-bar > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .res-btn-primary,
+  .res-btn-secondary {
+    width: 100%;
+    padding: 0 12px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  .res-cv-toolbar {
+    margin-bottom: 18px;
+  }
+
+  .res-cv-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .res-cv-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .res-cv-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .res-evidence-col {
+    padding: 18px;
+    border-radius: 18px;
+  }
+
+  .rec-col-desc {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Native Mobile Digital CV Layout */
+  .res-cv-sheet {
+    padding: 18px 14px !important;
+    border-radius: 18px !important;
+  }
+
+  .res-cv-header {
+    padding-bottom: 18px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .res-cv-header h1 {
+    font-size: 20px !important;
+    line-height: 1.2 !important;
+  }
+
+  .res-cv-subgrid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .res-cv-block {
+    padding: 15px 14px !important;
+    border-radius: 14px !important;
+  }
+
+  .res-cv-skills-grid {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .res-cv-skills-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .res-cv-skill-pill {
+    flex: 0 0 76vw;
+    max-width: 280px;
+    scroll-snap-align: start;
+  }
+
+  .res-cv-edu-card {
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .res-cv-edu-meta {
+    text-align: left !important;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+}

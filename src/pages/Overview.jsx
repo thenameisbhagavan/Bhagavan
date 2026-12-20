@@ -31,6 +31,8 @@ import { m as Motion, AnimatePresence } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import SEO from "../components/SEO";
+import AppleHero from "../components/home/AppleHero";
+import FlagshipShowcase from "../components/home/FlagshipShowcase";
 import {
   SiPython,
   SiJavascript,
@@ -73,7 +75,6 @@ import "../styles/Overview.css";
 gsap.registerPlugin(ScrollTrigger);
 
 // ─── Core Assets ──────────────────────────────────────────────────────────────
-import profileHeroImg from "../assets/profile-hero.jpg";
 import careerosImg from "../assets/careeros-new.jpg";
 import auraosImg from "../assets/aurabot-new.png";
 import voltdriveImg from "../assets/ev.png";
@@ -82,8 +83,6 @@ import datavalleyImg from "../assets/datascience coruse compltetion.jpeg";
 import pbrTalkPhoto from "../assets/pbr-vits-ai-talk.jpg";
 import paceImg from "../assets/pace.jpg";
 import dvAssessmentImg from "../assets/datavalley-assessment-platform.png";
-import dvLabsHeroImg from "../assets/dvlabs-hero.jpg";
-import dheergayushHeroImg from "../assets/dheergayush-hero.jpg";
 import agrivisionImg from "../assets/agrivision.png";
 
 // ─── Dual-Direction Technology Trains (With Dark-Surface Brand Luminance) ───────
@@ -458,66 +457,12 @@ const EDUCATION_STAGES = [
 ];
 
 // ─── Section 03: Flagship Interactive Architecture Pillars ────────────────────
-const DV_LABS_PILLARS = [
-  {
-    num: "01",
-    tab: "Platform Overview",
-    title: "Milestone-Locked Sprints",
-    desc: "Stage-gated engineering workflows where every capstone milestone advances only after architectural review.",
-    img: dvLabsHeroImg,
-    alt: "DV Labs — Where vision meets execution. Official production platform environment.",
-    statusText: "LIVE · dvlabs.datavalley.ai"
-  },
-  {
-    num: "02",
-    tab: "AI Viva Defense",
-    title: "AI Viva Defense Engine",
-    desc: "Real-time automated technical interrogation verifying code ownership, system trade-offs, and comprehension.",
-    img: dvLabsHeroImg,
-    alt: "DV Labs — Automated AI viva defense and capstone evaluation workflows.",
-    statusText: "VIVA ENGINE · PRODUCTION"
-  },
-  {
-    num: "03",
-    tab: "Assessment Sync",
-    title: "Synchronized Assessment Canvas",
-    desc: "40-question timed examination system backed by HTTP-only JWT security, delta auto-sync, and deterministic grading.",
-    img: dvAssessmentImg,
-    alt: "DV Labs Assessment Platform — 40-question timed testing canvas and synchronized countdown timer.",
-    statusText: "LIVE · dv-assesments.vercel.app"
-  }
-];
-
-const DHEERGAYUSH_PILLARS = [
-  {
-    num: "01",
-    title: "Bilingual Voice Pipeline",
-    desc: "Low-latency speech processing bridging native Telugu and clinical English for universal accessibility.",
-    telemetry: "TELUGU ↔ ENGLISH · VOICE SYNTHESIS"
-  },
-  {
-    num: "02",
-    title: "Clinical Reasoning & RAG",
-    desc: "Context-grounded medical and Ayurvedic protocol retrieval powered by GPT-4o-mini triage validation.",
-    telemetry: "GPT-4o-mini · MEDICAL RAG ENGINE"
-  },
-  {
-    num: "03",
-    title: "Audio-Driven 2D Avatar",
-    desc: "Real-time facial lip synchronization providing warm, reassuring visual guidance during patient consultation.",
-    telemetry: "AUDIO-DRIVEN 2D LIP SYNCHRONIZATION"
-  }
-];
-
 export default function Overview() {
   const navigate = useNavigate();
   const [isLetterModalOpen, setIsLetterModalOpen] = useState(false);
 
   // Section 02 & 03: Hero Spotlight + Flagship Interactive Pillars
-  const heroRef = useRef(null);
-  const dheerRef = useRef(null);
-  const [activeDvPillarIdx, setActiveDvPillarIdx] = useState(0);
-  const [activeDheerPillarIdx, setActiveDheerPillarIdx] = useState(0);
+  const [mobChapterIdx, setMobChapterIdx] = useState(0);
 
   // Section 04: Interactive 6-Engine Capabilities Switcher + Spotlight Coordinates
   const [activeDiscIdx, setActiveDiscIdx] = useState(0);
@@ -641,8 +586,6 @@ export default function Overview() {
     setTimeout(() => setEmailCopied(false), 2400);
   }, []);
 
-  const activeDvPillar = DV_LABS_PILLARS[activeDvPillarIdx];
-  const activeDheerPillar = DHEERGAYUSH_PILLARS[activeDheerPillarIdx];
   const activeDisc = CAPABILITY_DISCIPLINES[activeDiscIdx];
   const ActiveDiscIcon = activeDisc.icon;
   const activeEdu = EDUCATION_STAGES[activeEduIdx];
@@ -657,162 +600,9 @@ export default function Overview() {
       <div className="engineering-surface">
 
         {/* ============================================================
-            SECTION 02 — ARCHITECTURAL STUDIO HERO (MATCHING APPLE KEYNOTE DNA)
+            SECTION 02 — APPLE PRODUCT-PAGE HERO
             ============================================================ */}
-        <section
-          ref={heroRef}
-          onMouseMove={handleSpotlightMove(heroRef)}
-          className="es-hero"
-          data-nav-theme="light"
-        >
-          <div className="es-hero-grid-bg" aria-hidden="true" />
-          <div className="es-hero-spotlight" aria-hidden="true" />
-
-          <div className="es-hero-grid">
-
-            {/* LEFT COLUMN: EDITORIAL STUDIO CONTENT */}
-            <div className="es-hero-left">
-              {/* Live Identity Beacon Pill (Desktop) */}
-              <div className="es-hero-beacon es-hero-eyebrow-desktop">
-                <span className="es-cw-pulse-dot" style={{ background: "#34c759" }} aria-hidden="true" />
-                <span>SOFTWARE ENGINEER &amp; AI TRAINER &middot; DATA VALLEY</span>
-              </div>
-
-              {/* Professional Identity Stack (Mobile) */}
-              <div className="es-hero-mobile-identity" aria-label="Professional Roles">
-                <span className="es-mobile-id-badge">SOFTWARE ENGINEER</span>
-                <span className="es-hero-eyebrow-sep" aria-hidden="true">&bull;</span>
-                <span className="es-mobile-id-badge">AI DEVELOPER</span>
-                <span className="es-hero-eyebrow-sep" aria-hidden="true">&bull;</span>
-                <span className="es-mobile-id-badge">TRAINER</span>
-              </div>
-
-              {/* Primary Headline — Mask Reveal Typography (Desktop) */}
-              <div className="es-hero-title-group es-hero-title-desktop">
-                <h1 className="es-hero-headline" aria-label="Engineering Intelligence. Building What's Next.">
-                  <span className="es-hero-hl-mask">
-                    <span className="es-hero-hl-line line-1">Engineering Intelligence.</span>
-                  </span>
-                  <span className="es-hero-hl-mask">
-                    <span className="es-hero-hl-line line-2">Building What&apos;s Next.</span>
-                  </span>
-                </h1>
-              </div>
-
-              {/* Primary Headline — Apple-Inspired Typography (Mobile) */}
-              <div className="es-hero-title-group es-hero-title-mobile">
-                <h1 className="es-hero-headline-mobile" aria-label="I Build Intelligent Digital Experiences.">
-                  <span className="es-hero-mobile-hl-line line-1">I Build Intelligent</span>
-                  <span className="es-hero-mobile-hl-line line-2">Digital Experiences.</span>
-                </h1>
-              </div>
-
-              {/* High-Impact Apple One-Liner (Desktop) */}
-              <p className="es-hero-sub es-hero-sub-desktop">
-                Intelligent software and applied AI, engineered for real-world impact.
-              </p>
-
-              {/* High-Impact Statement (Mobile) */}
-              <p className="es-hero-sub-mobile">
-                Intelligent software and applied AI, engineered for real-world impact.
-              </p>
-
-              {/* Mobile Portrait (Between text and CTAs on small viewports) */}
-              <div className="es-hero-portrait-mobile">
-                <div className="es-hero-portrait-frame">
-                  <img
-                    src={profileHeroImg}
-                    alt="Siva Satya Sai Bhagavan Gopalajosyula — Software Engineer &amp; AI Solutions Developer"
-                    loading="eager"
-                    fetchpriority="high"
-                    className="es-hero-portrait-img"
-                  />
-                  <div className="es-hero-portrait-scrim" aria-hidden="true" />
-                </div>
-              </div>
-
-              {/* Tactile Apple Pill CTAs (Desktop) */}
-              <div className="es-hero-actions-group es-hero-actions-desktop">
-                <MagneticLink strength={0.2}>
-                  <button
-                    className="es-hero-btn-primary es-pill-cta apple-pressable"
-                    onClick={() => navigate("/work")}
-                    aria-label="Explore My Work"
-                  >
-                    <span>Explore My Work</span>
-                    <ArrowRight size={15} className="es-hero-btn-arrow" strokeWidth={2.2} />
-                  </button>
-                </MagneticLink>
-
-                <MagneticLink strength={0.2}>
-                  <button
-                    className="es-hero-btn-secondary es-pill-cta apple-pressable"
-                    onClick={() => navigate("/resume")}
-                    aria-label="View Resume"
-                  >
-                    <span>View Resume</span>
-                  </button>
-                </MagneticLink>
-
-                <MagneticLink strength={0.2}>
-                  <button
-                    className="es-hero-btn-tertiary es-pill-cta apple-pressable"
-                    onClick={() => navigate("/experience")}
-                    aria-label="View Experience"
-                  >
-                    <span>Experience</span>
-                    <ArrowUpRight size={14} strokeWidth={2} />
-                  </button>
-                </MagneticLink>
-              </div>
-
-              {/* Interactive CTAs (Mobile) */}
-              <div className="es-hero-actions-group-mobile">
-                <button
-                  className="es-mobile-btn-primary apple-pressable"
-                  onClick={() => navigate("/work")}
-                  aria-label="Explore My Work"
-                >
-                  <span>Explore My Work</span>
-                  <ArrowRight size={15} className="es-hero-btn-arrow" strokeWidth={2.2} />
-                </button>
-
-                <button
-                  className="es-mobile-btn-secondary apple-pressable"
-                  onClick={() => navigate("/resume")}
-                  aria-label="View Resume"
-                >
-                  <span>View Resume</span>
-                </button>
-              </div>
-
-            </div>
-
-            {/* RIGHT COLUMN: STUDIO PORTRAIT */}
-            <div className="es-hero-right">
-              <SpringTilt maxTilt={3} scale={1.015} className="es-hero-portrait-env">
-                <div className="es-hero-portrait-frame">
-                  <img
-                    src={profileHeroImg}
-                    alt="Bhagavan — Software Engineer &amp; AI Solutions Developer"
-                    loading="eager"
-                    fetchpriority="high"
-                    className="es-hero-portrait-img"
-                  />
-                  <div className="es-hero-portrait-scrim" aria-hidden="true" />
-                </div>
-              </SpringTilt>
-            </div>
-
-          </div>
-
-          {/* Centered Bottom Apple Scroll Hint */}
-          <div className="es-hero-scroll-indicator" aria-hidden="true">
-            <span className="es-hero-scroll-text">Scroll to explore</span>
-            <ChevronDown size={14} className="es-hero-scroll-chevron" />
-          </div>
-        </section>
-
+        <AppleHero />
 
         {/* ============================================================
             SECTION 03 — FEATURED ENGINEERING (PEARL + OBSIDIAN DUO CARDS)
@@ -845,234 +635,8 @@ export default function Overview() {
               </Reveal>
             </div>
 
-            {/* Showcase Stack */}
-            <div className="es-cw-projects-stack">
-
-              {/* ────────────────────────────────────────────────────────
-                  FLAGSHIP 01: DV LABS (LUMINOUS PEARL 2-COLUMN INTERACTIVE)
-                  ──────────────────────────────────────────────────────── */}
-              <ScaleReveal className="es-apple-duo-card theme-pearl">
-                <div className="es-adc-grid">
-                  {/* Left Column: Editorial & Interactive Architecture Pillars */}
-                  <div className="es-adc-content">
-                    <div className="es-adc-meta">
-                      <span className="es-adc-eyebrow">
-                        COMPANY FLAGSHIP &middot; DATA VALLEY
-                      </span>
-                      <span className="es-adc-status-pill">
-                        <span className="es-cw-pulse-dot" style={{ background: "#34c759" }} aria-hidden="true"></span>
-                        PRODUCTION PLATFORM
-                      </span>
-                    </div>
-
-                    <h3 className="es-adc-title">
-                      DV Labs<span className="es-adc-dot">.</span>
-                    </h3>
-
-                    <p className="es-adc-tagline">
-                      Where vision meets execution.
-                    </p>
-
-                    <p className="es-adc-desc">
-                      An AI-guided capstone-to-career engineering platform empowering cohorts to build, verify, and defend software through milestone-locked sprints and automated viva evaluation.
-                    </p>
-
-                    {/* Interactive Architecture Layer Tabs (Switches Right Stage Screenshot & Readout) */}
-                    <div className="es-adc-interactive-list" role="tablist" aria-label="DV Labs Platform Capabilities">
-                      {DV_LABS_PILLARS.map((pillar, idx) => {
-                        const isActive = activeDvPillarIdx === idx;
-                        return (
-                          <button
-                            key={pillar.num}
-                            type="button"
-                            role="tab"
-                            aria-selected={isActive}
-                            onClick={() => setActiveDvPillarIdx(idx)}
-                            className={`es-adc-layer-btn ${isActive ? "active" : ""}`}
-                          >
-                            <div className="es-adl-head">
-                              <span className="es-adl-num">{pillar.num}</span>
-                              <span className="es-adl-title">{pillar.title}</span>
-                              <ArrowRight size={13} className="es-adl-arrow" aria-hidden="true" />
-                            </div>
-                            {isActive && <p className="es-adl-desc">{pillar.desc}</p>}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="es-adc-actions">
-                      <MagneticLink strength={0.2}>
-                        <button
-                          className="es-hero-btn-primary es-pill-cta apple-pressable"
-                          onClick={() => navigate(activeDvPillarIdx === 2 ? "/work/data-valley-assessment-platform" : "/work/dv-labs-platform")}
-                        >
-                          <span>{activeDvPillarIdx === 2 ? "Explore Assessment System" : "Explore DV Labs"}</span>
-                          <ArrowRight size={15} />
-                        </button>
-                      </MagneticLink>
-
-                      <MagneticLink strength={0.2}>
-                        <a
-                          href={activeDvPillarIdx === 2 ? "https://dv-assesments.vercel.app/" : "https://dvlabs.datavalley.ai/"}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="es-adc-link"
-                        >
-                          <span>Visit Live Environment</span>
-                          <ArrowUpRight size={14} />
-                        </a>
-                      </MagneticLink>
-                    </div>
-
-                    <div className="es-adc-attribution">
-                      <span className="es-adc-attr-tag">ROLE</span>
-                      <span className="es-adc-attr-text">
-                        <strong>Software Engineer &middot; Data Valley:</strong> Architected web modules, AI viva pipelines, and candidate assessment sync.
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Right Column: Single Optical Stage with AnimatePresence View Switch */}
-                  <div className="es-adc-visual">
-                    <SpringTilt maxTilt={2.6} scale={1.015} className="es-adc-tilt-wrap">
-                      <div className="es-adc-frame es-adc-stage-frame">
-                        <AnimatePresence mode="wait">
-                          <Motion.img
-                            key={`${activeDvPillar.num}-${activeDvPillar.tab}`}
-                            src={activeDvPillar.img}
-                            alt={activeDvPillar.alt}
-                            initial={{ opacity: 0, scale: 1.03 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.985 }}
-                            transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
-                            className="es-adc-img"
-                          />
-                        </AnimatePresence>
-                        <div className="es-adc-visual-scrim" aria-hidden="true" />
-                        <div className="es-adc-float-status">
-                          <span className="es-cw-pulse-dot" style={{ background: "#34c759" }} aria-hidden="true" />
-                          <span>{activeDvPillar.statusText}</span>
-                        </div>
-                      </div>
-                    </SpringTilt>
-                  </div>
-                </div>
-              </ScaleReveal>
-
-
-              {/* ────────────────────────────────────────────────────────
-                  FLAGSHIP 02: DHEERGAYUSH (DARK OBSIDIAN TITANIUM 2-COLUMN)
-                  ──────────────────────────────────────────────────────── */}
-              <ScaleReveal className="es-apple-duo-card theme-obsidian">
-                <div
-                  ref={dheerRef}
-                  onMouseMove={handleSpotlightMove(dheerRef)}
-                  className="es-dheer-spotlight-inner"
-                >
-                  <div className="es-dheer-spotlight" aria-hidden="true" />
-                  <div className="es-adc-grid reversed">
-                  {/* Right Column on Desktop: Editorial & Clinical Capabilities */}
-                  <div className="es-adc-content">
-                    <div className="es-adc-meta">
-                      <span className="es-adc-eyebrow">
-                        HEALTHCARE INTELLIGENCE &middot; CLINICAL AI
-                      </span>
-                      <span className="es-adc-status-pill obsidian-blue">
-                        <span className="es-cw-pulse-dot" style={{ background: "#2997ff" }} aria-hidden="true"></span>
-                        VOICE &amp; MULTIMODAL
-                      </span>
-                    </div>
-
-                    <h3 className="es-adc-title">
-                      DHEERGAYUSH<span className="es-adc-dot">.</span>
-                    </h3>
-
-                    <p className="es-adc-tagline">
-                      Healthcare interaction. In every language.
-                    </p>
-
-                    <p className="es-adc-desc">
-                      A bilingual clinical voice intelligence system bridging Telugu and English across rural telemedicine, powered by GPT-4o-mini reasoning and real-time avatar lip synchronization.
-                    </p>
-
-                    {/* Interactive Clinical Pillar Selector */}
-                    <div className="es-adc-interactive-list" role="tablist" aria-label="DHEERGAYUSH Clinical Architecture">
-                      {DHEERGAYUSH_PILLARS.map((pillar, idx) => {
-                        const isActive = activeDheerPillarIdx === idx;
-                        return (
-                          <button
-                            key={pillar.num}
-                            type="button"
-                            role="tab"
-                            aria-selected={isActive}
-                            onClick={() => setActiveDheerPillarIdx(idx)}
-                            className={`es-adc-layer-btn obsidian ${isActive ? "active" : ""}`}
-                          >
-                            <div className="es-adl-head">
-                              <span className="es-adl-num">{pillar.num}</span>
-                              <span className="es-adl-title">{pillar.title}</span>
-                              <ArrowRight size={13} className="es-adl-arrow" aria-hidden="true" />
-                            </div>
-                            {isActive && <p className="es-adl-desc">{pillar.desc}</p>}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="es-adc-actions">
-                      <MagneticLink strength={0.2}>
-                        <button
-                          className="es-vision-btn-primary apple-pressable"
-                          onClick={() => navigate("/work")}
-                        >
-                          <span>Explore Architecture</span>
-                          <ArrowRight size={15} />
-                        </button>
-                      </MagneticLink>
-
-                      <MagneticLink strength={0.2}>
-                        <button
-                          className="es-adc-link obsidian"
-                          onClick={() => navigate("/work")}
-                        >
-                          <span>Clinical Specifications</span>
-                          <ArrowUpRight size={14} />
-                        </button>
-                      </MagneticLink>
-                    </div>
-
-                    <div className="es-adc-attribution obsidian">
-                      <span className="es-adc-attr-tag">ROLE</span>
-                      <span className="es-adc-attr-text">
-                        <strong>AI Developer &middot; Clinical Architecture:</strong> Engineered bilingual voice pipelines, RAG triaging, and avatar sync.
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Left Column on Desktop: Authentic Platform Visual on Dark Display Stage */}
-                  <div className="es-adc-visual">
-                    <SpringTilt maxTilt={2.6} scale={1.015} className="es-adc-tilt-wrap">
-                      <div className="es-adc-frame obsidian-frame">
-                        <img
-                          src={dheergayushHeroImg}
-                          alt="DHEERGAYUSH — Consult a certified Vaidya from wherever you are. Official telemedicine and AI consultation platform."
-                          className="es-adc-img"
-                          loading="lazy"
-                        />
-                        <div className="es-adc-visual-scrim" aria-hidden="true" />
-                        <div className="es-adc-float-status dark">
-                          <span className="es-cw-pulse-dot" style={{ background: "#2997ff" }} aria-hidden="true" />
-                          <span>{activeDheerPillar.telemetry}</span>
-                        </div>
-                      </div>
-                    </SpringTilt>
-                  </div>
-                </div>
-                </div>
-              </ScaleReveal>
-
-            </div>
+            {/* apple.com product tiles — one responsive design for every screen */}
+            <FlagshipShowcase />
 
           </div>
         </section>
@@ -1108,8 +672,8 @@ export default function Overview() {
               </Reveal>
             </div>
 
-            {/* Interactive Apple Feature Switcher Stage */}
-            <div className="es-silicon-stage">
+            {/* Interactive Apple Feature Switcher Stage (PC & Tablet >= 768px) */}
+            <div className="es-silicon-stage dt-only">
               {/* Left Rail: Interactive Selector List */}
               <div className="es-silicon-rail" role="tablist" aria-label="Engineering Capabilities">
                 {CAPABILITY_DISCIPLINES.map((disc, idx) => {
@@ -1213,6 +777,60 @@ export default function Overview() {
                     </div>
                   </Motion.div>
                 </AnimatePresence>
+              </div>
+            </div>
+
+            {/* Dedicated iOS Control Grid Capabilities Experience (Mobile & Phablet <= 767px) */}
+            <div className="mob-only mob-cap-console">
+              <div className="mob-cap-grid" role="tablist" aria-label="Mobile Engineering Disciplines">
+                {CAPABILITY_DISCIPLINES.map((disc, idx) => {
+                  const Icon = disc.icon;
+                  const isActive = activeDiscIdx === idx;
+                  return (
+                    <button
+                      key={disc.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveDiscIdx(idx)}
+                      className={`mob-cap-tile ${isActive ? "is-active" : ""}`}
+                      style={{ "--mob-accent": disc.accent }}
+                    >
+                      <span className="mob-ct-top">
+                        <Icon size={18} color={isActive ? disc.accent : "#8e8e93"} />
+                        <span className="mob-ct-num">{disc.num}</span>
+                      </span>
+                      <span className="mob-ct-name">{disc.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mob-cap-inspector" style={{ "--mob-accent": activeDisc.accent }}>
+                <div className="mob-ci-head">
+                  <span className="mob-ci-badge">{activeDisc.num} &middot; {activeDisc.runtime}</span>
+                  <button
+                    type="button"
+                    className="mob-ci-link"
+                    onClick={() => navigate("/ecosystem")}
+                  >
+                    <span>Ecosystem</span>
+                    <ArrowRight size={13} />
+                  </button>
+                </div>
+                <h3 className="mob-ci-title">{activeDisc.tagline}</h3>
+                <p className="mob-ci-desc">{activeDisc.desc}</p>
+                <div className="mob-ci-stack">
+                  {activeDisc.stackIcons.map((stk) => {
+                    const SIcon = stk.icon;
+                    return (
+                      <span key={stk.label} className="mob-ci-pill">
+                        <SIcon size={13} color={stk.color} />
+                        <span>{stk.label}</span>
+                      </span>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -1391,7 +1009,7 @@ export default function Overview() {
             ============================================================ */}
         <section id="journey" className="es-spine-journey-section" data-nav-theme="light">
           <div className="es-bounds">
-            <div className="es-sj-layout">
+            <div className="es-sj-layout dt-only">
 
               {/* Sticky Editorial Anchor Left Column */}
               <div className="es-sj-sticky-col">
@@ -1482,6 +1100,63 @@ export default function Overview() {
                 </div>
               </div>
 
+            </div>
+
+            {/* Dedicated iOS Tap-to-Expand Interactive Trajectory Accordion (Mobile & Phablet <= 767px) */}
+            <div className="mob-only mob-journey-shell">
+              <div className="mob-journey-head">
+                <span className="es-section-label">CHRONOLOGICAL TRAJECTORY</span>
+                <h2 className="es-sj-headline">
+                  Built through learning.{" "}
+                  <span className="text-muted">Driven by engineering.</span>
+                </h2>
+              </div>
+
+              <div className="mob-acc-list">
+                {TRAJECTORY_MILESTONES.map((item, idx) => {
+                  const isOpen = mobChapterIdx === idx;
+                  return (
+                    <div key={item.period} className={`mob-acc-item ${isOpen ? "is-open" : ""}`}>
+                      <button
+                        type="button"
+                        className="mob-acc-trigger"
+                        aria-expanded={isOpen}
+                        onClick={() => setMobChapterIdx(isOpen ? -1 : idx)}
+                      >
+                        <div className="mob-acc-left">
+                          <span className="mob-acc-period">{item.period} &middot; {item.type}</span>
+                          <span className="mob-acc-role">{item.role}</span>
+                        </div>
+                        <ChevronDown size={18} className="mob-acc-chev" />
+                      </button>
+                      {isOpen && (
+                        <div className="mob-acc-body">
+                          <div className="mob-acc-org">{item.organization} &middot; {item.location}</div>
+                          <p className="mob-acc-desc">{item.desc}</p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mob-fs-actions">
+                <button
+                  type="button"
+                  className="mob-btn-solid"
+                  onClick={() => navigate("/experience")}
+                >
+                  <span>Full Experience</span>
+                  <ArrowRight size={14} />
+                </button>
+                <button
+                  type="button"
+                  className="mob-btn-ghost"
+                  onClick={() => navigate("/academic-archive")}
+                >
+                  <span>Academic Record</span>
+                </button>
+              </div>
             </div>
           </div>
         </section>

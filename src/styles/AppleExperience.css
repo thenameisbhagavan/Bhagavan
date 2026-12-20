@@ -1,0 +1,425 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   APPLE EXPERIENCE ENGINE — global motion surface
+   Pairs with src/motion/AppleExperience.jsx
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --ax-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ax-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ax-blue: #0071e3;
+  --ax-accent-grad: linear-gradient(90deg, #0071e3 0%, #5e5ce6 45%, #bf5af2 75%, #ff375f 100%);
+}
+
+/* ── Global finish ──────────────────────────────────────────────────────── */
+::selection {
+  background: rgba(0, 113, 227, 0.18);
+  color: inherit;
+}
+
+html {
+  scroll-padding-top: 64px; /* anchors land below the fixed navbar */
+}
+
+:where(a, button, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--ax-blue);
+  outline-offset: 3px;
+}
+
+.ax-page-frame {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+/* ── Scroll progress hairline ───────────────────────────────────────────── */
+.ax-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 9100;
+  transform-origin: 0 50%;
+  background: var(--ax-accent-grad);
+  box-shadow: 0 0 12px rgba(94, 92, 230, 0.35);
+  pointer-events: none;
+}
+
+/* ── Scroll reveals ─────────────────────────────────────────────────────────
+   `translate` / `scale` are independent of `transform`, so they compose with
+   any framer-motion / GSAP transform already on the element.                 */
+[data-ax="pending"] {
+  opacity: 0 !important;
+  translate: 0 34px;
+  transition: none !important;
+}
+
+[data-ax="pending"][data-ax-kind="text"] {
+  translate: 0 22px;
+}
+
+[data-ax="pending"][data-ax-kind="card"] {
+  translate: 0 46px;
+  scale: 0.965;
+}
+
+[data-ax="in"] {
+  opacity: 1;
+  translate: none;
+  scale: none;
+  transition:
+    opacity 0.8s var(--ax-ease-soft) var(--ax-d, 0s),
+    translate 0.9s var(--ax-ease) var(--ax-d, 0s),
+    scale 0.9s var(--ax-ease) var(--ax-d, 0s) !important;
+}
+
+/* ── Cursor spotlight on cards ──────────────────────────────────────────── */
+.ax-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.45s var(--ax-ease-soft);
+  background:
+    radial-gradient(
+      520px circle at var(--ax-mx, 50%) var(--ax-my, 50%),
+      rgba(0, 113, 227, 0.075),
+      transparent 42%
+    );
+}
+
+/* thin light-catching rim that follows the cursor */
+.ax-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    320px circle at var(--ax-mx, 50%) var(--ax-my, 50%),
+    rgba(0, 113, 227, 0.55),
+    rgba(191, 90, 242, 0.25) 35%,
+    transparent 65%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+[data-ax-spot]:hover > .ax-glow {
+  opacity: 1;
+}
+
+/* dark canvases: softer, whiter glow */
+[data-nav-theme="dark"] .ax-glow {
+  background: radial-gradient(
+    520px circle at var(--ax-mx, 50%) var(--ax-my, 50%),
+    rgba(255, 255, 255, 0.07),
+    transparent 42%
+  );
+}
+
+[data-nav-theme="dark"] .ax-glow::before {
+  background: radial-gradient(
+    320px circle at var(--ax-mx, 50%) var(--ax-my, 50%),
+    rgba(255, 255, 255, 0.45),
+    rgba(41, 151, 255, 0.25) 35%,
+    transparent 65%
+  );
+}
+
+/* ── Hero recede layers ─────────────────────────────────────────────────── */
+[data-ax-hero-layer] {
+  transform-origin: 50% 0%;
+  will-change: translate, scale, opacity;
+}
+
+/* ── Reduced motion: everything static ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  [data-ax] {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+  .ax-glow,
+  .ax-scroll-progress {
+    display: none;
+  }
+}
+
+@media print {
+  .ax-glow,
+  .ax-scroll-progress {
+    display: none !important;
+  }
+}
+
+/* ── Chapter rail ───────────────────────────────────────────────────────── */
+.ax-rail {
+  position: fixed;
+  right: clamp(10px, 1.4vw, 22px);
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  --rail-ink: rgba(0, 0, 0, 0.82);
+  --rail-mute: rgba(0, 0, 0, 0.18);
+  --rail-chip: rgba(255, 255, 255, 0.86);
+}
+.ax-rail--dark {
+  --rail-ink: rgba(255, 255, 255, 0.92);
+  --rail-mute: rgba(255, 255, 255, 0.24);
+  --rail-chip: rgba(28, 28, 30, 0.86);
+}
+
+.ax-rail-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0 5px 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.ax-rail-tick {
+  position: relative;
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--rail-mute);
+  transition: width 0.4s var(--ax-ease), background-color 0.3s ease;
+}
+.ax-rail-item:hover .ax-rail-tick {
+  width: 22px;
+  background: var(--rail-ink);
+}
+.ax-rail-item.is-active .ax-rail-tick {
+  width: 26px;
+}
+.ax-rail-active {
+  position: absolute;
+  inset: -1px 0;
+  border-radius: 3px;
+  background: var(--ax-accent-grad);
+}
+
+.ax-rail-label {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--rail-ink);
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--rail-chip);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  box-shadow: 0 4px 16px -6px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  translate: 8px 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, translate 0.4s var(--ax-ease);
+}
+.ax-rail:hover .ax-rail-item.is-active .ax-rail-label,
+.ax-rail-item:hover .ax-rail-label,
+.ax-rail-item:focus-visible .ax-rail-label {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (max-width: 1180px), (hover: none) {
+  .ax-rail {
+    display: none;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   WWDC LAYER
+   ══════════════════════════════════════════════════════════════════════════ */
+
+
+/* Apple-Intelligence glow on dark stages */
+.ax-aurora {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: min(520px, 70%);
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ax-aurora-line {
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent, #0a84ff 15%, #5e5ce6 32%, #bf5af2 50%, #ff375f 66%, #ff9f0a 82%, transparent);
+  opacity: 0.85;
+}
+/* Static bloom built from gradients only — no blur filter, no animation,
+   so the GPU paints it once and scrolling stays at full frame rate. */
+.ax-aurora-bloom {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(38% 60% at 30% 0%, rgba(10, 132, 255, 0.22), transparent 70%),
+    radial-gradient(34% 55% at 52% 0%, rgba(191, 90, 242, 0.2), transparent 70%),
+    radial-gradient(30% 50% at 72% 0%, rgba(255, 55, 95, 0.14), transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ax-aurora-line,
+  .ax-aurora-bloom {
+    animation: none;
+  }
+}
+
+/* Titanium ink — dark-stage headlines */
+[data-ax-ink] {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f5f7 38%, #a1a1a6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+/* Lit glass edge on dark cards */
+:where([data-nav-theme="dark"] [data-ax-spot]) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 30px 60px -40px rgba(0, 0, 0, 0.8);
+}
+
+/* ── iOS page dots under swipe decks (phones) ───────────────────────────── */
+.ax-deck-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  padding: 6px 0;
+}
+.ax-deck-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  line-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: width 0.45s var(--ax-ease), background-color 0.3s ease;
+}
+.ax-deck-dot.is-active {
+  width: 22px;
+  background: #1d1d1f;
+}
+.ax-deck-dots.is-dark .ax-deck-dot {
+  background: rgba(255, 255, 255, 0.28);
+}
+.ax-deck-dots.is-dark .ax-deck-dot.is-active {
+  background: #f5f5f7;
+}
+/* invisible 24px hit area around each tiny dot */
+.ax-deck-dot {
+  position: relative;
+}
+.ax-deck-dot::after {
+  content: "";
+  position: absolute;
+  inset: -9px -4px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   APPLE POINTER (laptops & desktops with a mouse)
+   ══════════════════════════════════════════════════════════════════════════ */
+html.ax-pointer-on,
+html.ax-pointer-on * {
+  cursor: none !important;
+}
+
+.ax-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+
+.ax-pointer-shape {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  transform: translate(-50%, -50%);
+  background: rgba(60, 60, 67, 0.42);
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.16);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Snapped onto a control: becomes a soft highlight over it */
+.ax-pointer[data-mode="snap"] .ax-pointer-shape {
+  background: rgba(0, 0, 0, 0.06);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.04),
+    0 6px 18px -8px rgba(0, 0, 0, 0.25);
+}
+
+/* Large clickable surfaces: a bigger, lighter dot */
+.ax-pointer[data-mode="grow"] .ax-pointer-shape {
+  background: rgba(60, 60, 67, 0.2);
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.5);
+}
+
+/* Text: I-beam */
+.ax-pointer[data-mode="text"] .ax-pointer-shape {
+  background: rgba(0, 113, 227, 0.85);
+  box-shadow: none;
+}
+
+/* Dark stages: light ink */
+.ax-pointer.is-dark .ax-pointer-shape {
+  background: rgba(235, 235, 245, 0.55);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.ax-pointer.is-dark[data-mode="snap"] .ax-pointer-shape {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 8px 22px -8px rgba(0, 0, 0, 0.6);
+}
+.ax-pointer.is-dark[data-mode="grow"] .ax-pointer-shape {
+  background: rgba(235, 235, 245, 0.22);
+}
+.ax-pointer.is-dark[data-mode="text"] .ax-pointer-shape {
+  background: rgba(100, 210, 255, 0.95);
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .ax-pointer {
+    display: none !important;
+  }
+}

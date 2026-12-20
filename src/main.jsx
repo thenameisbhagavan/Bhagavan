@@ -4,14 +4,14 @@ import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import App from './App.jsx';
 
-import { LazyMotion, domAnimation } from 'framer-motion';
+import { LazyMotion, domMax } from 'framer-motion';
 
 const rootElement = document.getElementById('root');
 
 const app = (
   <StrictMode>
     <BrowserRouter>
-      <LazyMotion features={domAnimation}>
+      <LazyMotion features={domMax}>
         <App />
       </LazyMotion>
     </BrowserRouter>

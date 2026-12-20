@@ -1,0 +1,229 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   FOOTER — ELEVATED MOTION LAYER
+   Marquee · word-mask headline · gliding row highlight · live clock ·
+   progress ring · giant scroll-linked wordmark
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Capability marquee ────────────────────────────────────────────────── */
+.fsig-marquee {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  margin: calc(-1 * clamp(56px, 8vw, 108px)) 0 clamp(48px, 7vw, 88px);
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.fsig-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: fsig-marquee 42s linear infinite;
+}
+.fsig-marquee:hover .fsig-marquee-track {
+  animation-play-state: paused;
+}
+
+.fsig-marquee-group {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.fsig-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  padding-right: 28px;
+  font-size: clamp(15px, 1.6vw, 19px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgba(245, 245, 247, 0.55);
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+.fsig-marquee-item:hover {
+  color: #f5f5f7;
+}
+.fsig-marquee-star {
+  font-size: 10px;
+  color: #2997ff;
+  opacity: 0.8;
+}
+
+@keyframes fsig-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ── Headline word masks ───────────────────────────────────────────────── */
+.fsig-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.fsig-word {
+  display: inline-block;
+  will-change: transform;
+}
+.fsig-headline-accent.fsig-word {
+  background: linear-gradient(90deg, #2997ff 0%, #8e8cff 50%, #bf5af2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── Systems list: gliding highlight ───────────────────────────────────── */
+.fsig-work-row {
+  position: relative;
+  isolation: isolate;
+}
+.fsig-row-hl {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(41, 151, 255, 0.12), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.fsig-preview-frame {
+  transition: box-shadow 0.5s ease;
+}
+.fsig-preview-frame:hover {
+  box-shadow: 0 30px 80px -30px rgba(41, 151, 255, 0.35);
+}
+.fsig-preview-frame .fpc-img {
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fsig-preview-frame:hover .fpc-img {
+  transform: scale(1.035);
+}
+
+/* ── Directory links: arrow slide + "you are here" ─────────────────────── */
+.fsig-route-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fsig-route-arrow {
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fsig-route-link:hover .fsig-route-arrow,
+.fsig-route-link:focus-visible .fsig-route-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+.fsig-route-link.is-here .fsig-route-label {
+  color: #f5f5f7;
+  background-image: linear-gradient(90deg, #2997ff, #bf5af2);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+}
+
+/* ── Clock + progress ring ─────────────────────────────────────────────── */
+.fsig-spec-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fsig-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #a1a1a6;
+  font-variant-numeric: tabular-nums;
+}
+.fsig-clock-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34c759;
+  box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.6);
+  animation: fsig-pulse 2.4s ease-out infinite;
+}
+@keyframes fsig-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.55); }
+  70%  { box-shadow: 0 0 0 8px rgba(52, 199, 89, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0); }
+}
+
+.fsig-top-ring {
+  position: relative;
+  gap: 8px;
+}
+.fsig-ring-svg {
+  width: 22px;
+  height: 22px;
+  margin-left: -4px;
+  transform: rotate(-90deg);
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  margin-top: -11px;
+  pointer-events: none;
+}
+.fsig-top-ring > svg:not(.fsig-ring-svg) {
+  margin-left: 2px;
+}
+.fsig-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 2;
+}
+.fsig-ring-fill {
+  fill: none;
+  stroke: #2997ff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* ── Giant wordmark ────────────────────────────────────────────────────── */
+.fsig-wordmark {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(28px, 5vw, 56px);
+  margin-bottom: calc(-1 * clamp(32px, 5vw, 44px) - 0.18em);
+  font-size: clamp(64px, 17.5vw, 300px);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+  user-select: none;
+  pointer-events: none;
+}
+.fsig-wordmark-clip {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0 0.01em 0.18em;
+}
+.fsig-wordmark-ch {
+  display: inline-block;
+  background: linear-gradient(180deg, rgba(245, 245, 247, 0.16) 0%, rgba(245, 245, 247, 0.02) 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  will-change: transform, opacity;
+}
+
+/* ── Reduced motion ────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .fsig-marquee-track,
+  .fsig-clock-dot {
+    animation: none;
+  }
+}

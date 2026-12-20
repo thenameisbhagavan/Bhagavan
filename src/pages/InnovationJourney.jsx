@@ -1,13 +1,18 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { m as Motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useRef } from "react";
+import { m as Motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { X, ArrowRight, ArrowUpRight, Sparkles, Clock, Terminal } from "lucide-react";
+import {
+  X,
+  ArrowRight,
+  ArrowUpRight,
+  Clock,
+  Eye,
+  ChevronRight,
+} from "lucide-react";
 import SEO from "../components/SEO";
 import BrandSignature from "../components/BrandSignature";
-import Reveal from "../components/motion/Reveal";
-import ScaleReveal from "../components/motion/ScaleReveal";
-import MagneticLink from "../components/motion/MagneticLink";
 import SpatialArchitectureCore from "../components/spatial/SpatialArchitectureCore";
+import "../styles/ApplePages.css";
 import "../styles/Innovation.css";
 
 import vegacodeImg from "../assets/cert-vegacode.png";
@@ -22,51 +27,77 @@ import webWorkshopImg from "../assets/cert-web-workshop.jpg";
 import pythonWorkshopImg from "../assets/cert-ds-workshop.jpg";
 import powerWorkshopImg from "../assets/cert-power-workshop.jpg";
 
+const EASE = [0.16, 1, 0.3, 1];
+
 const LOOP_STAGES = [
   {
     id: "01",
-    step: "QUESTION",
+    step: "Question",
     micro: "Isolate the real friction constraint.",
     detail: "Every build starts with what repeatedly slows real workflows down—fragmented career evaluation, bilingual medical barriers, or unverified LLM outputs.",
     example: "CareerOS · DHEERGAYUSH",
   },
   {
     id: "02",
-    step: "EXPERIMENT",
+    step: "Experiment",
     micro: "Prototype minimal working mechanics.",
     detail: "Ship narrow vertical slices in Python, FastAPI, or React first under realistic timeouts, API failures, and data edge cases.",
     example: "VegaCode 24-Hour Build",
   },
   {
     id: "03",
-    step: "OBSERVE",
+    step: "Observe",
     micro: "Audit actual failure modes.",
     detail: "Measure frame drops, cold-start latency, voice recognition misses in Tanglish, or parser blind spots instead of guessing.",
     example: "SHA-256 TTS Cache · Delta Sync",
   },
   {
     id: "04",
-    step: "REFINE",
+    step: "Refine",
     micro: "Replace hacks with clean invariants.",
     detail: "Lock contracts using TypeScript schemas, stateless API secret bridges, HTTP-only JWT tokens, and deterministic fallbacks.",
     example: "AI Chat Gateway · VERITAS",
   },
   {
     id: "05",
-    step: "BUILD",
+    step: "Build",
     micro: "Elevate verified experiments into products.",
     detail: "Once core reliability holds under load, wrap it inside responsive tactile motion and deploy it cleanly for daily users.",
     example: "DV Labs · VoltDrive",
   },
 ];
 
+const PUBLIC_TRAILS = [
+  {
+    kicker: "01 / Code",
+    title: "GitHub",
+    url: "https://github.com/thenameisbhagavan",
+    img: githubImg,
+    alt: "GitHub Profile Screenshot",
+  },
+  {
+    kicker: "02 / Algorithms",
+    title: "LeetCode",
+    url: "https://leetcode.com/u/AxZsDhEeto/",
+    img: leetcodeImg,
+    alt: "LeetCode Profile Screenshot",
+  },
+  {
+    kicker: "03 / Network",
+    title: "LinkedIn",
+    url: "https://www.linkedin.com/in/thenameisbhagavan",
+    img: linkedInProfileImg,
+    alt: "LinkedIn Profile Screenshot",
+  },
+];
+
 const ARCHIVE_ITEMS = [
   { id: "01", filter: "ai", category: "AI / ML", title: "Artificial Intelligence Workshop", img: aimlWorkshopImg, alt: "AI/ML Workshop Certificate" },
-  { id: "02", filter: "ai", category: "DATA SCIENCE", title: "Python & Data Science Workshop", img: pythonWorkshopImg, alt: "Python & Data Science Workshop Certificate" },
-  { id: "03", filter: "web", category: "WEB SYSTEMS", title: "Web Systems Workshop", img: webWorkshopImg, alt: "Web Development Workshop Certificate" },
-  { id: "04", filter: "web", category: "MOBILE UI", title: "Mobile Systems Workshop", img: mobileWorkshopImg, alt: "Mobile Development Workshop Certificate" },
-  { id: "05", filter: "core", category: "AUTOMATION", title: "Power & Automation Workshop", img: powerWorkshopImg, alt: "Power & Automation Workshop Certificate" },
-  { id: "06", filter: "core", category: "FOUNDATION", title: "Technical Training Foundation", img: trainingCert, alt: "Comprehensive Professional Training Certificate" },
+  { id: "02", filter: "ai", category: "Data Science", title: "Python & Data Science Workshop", img: pythonWorkshopImg, alt: "Python & Data Science Workshop Certificate" },
+  { id: "03", filter: "web", category: "Web Systems", title: "Web Systems Workshop", img: webWorkshopImg, alt: "Web Development Workshop Certificate" },
+  { id: "04", filter: "web", category: "Mobile UI", title: "Mobile Systems Workshop", img: mobileWorkshopImg, alt: "Mobile Development Workshop Certificate" },
+  { id: "05", filter: "core", category: "Automation", title: "Power & Automation Workshop", img: powerWorkshopImg, alt: "Power & Automation Workshop Certificate" },
+  { id: "06", filter: "core", category: "Foundation", title: "Technical Training Foundation", img: trainingCert, alt: "Comprehensive Professional Training Certificate" },
 ];
 
 function ArtifactViewer({ isOpen, onClose, imgSrc, imgAlt }) {
@@ -89,28 +120,29 @@ function ArtifactViewer({ isOpen, onClose, imgSrc, imgAlt }) {
     <AnimatePresence>
       {isOpen && (
         <Motion.div
-          className="lab-modal-overlay"
+          className="ap-modal-overlay"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
           onClick={onClose}
           role="dialog"
           aria-modal="true"
-          aria-label="Artifact Viewer"
+          aria-label="Verified experiment artifact"
         >
-          <button className="lab-modal-close" onClick={onClose} aria-label="Close viewer">
-            <X size={20} />
-          </button>
           <Motion.div
-            className="lab-modal-content"
-            initial={{ scale: 0.96, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.96, opacity: 0 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            className="ap-modal-card"
+            initial={{ scale: 0.96, opacity: 0, y: 14 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.97, opacity: 0, y: 10 }}
+            transition={{ duration: 0.25, ease: EASE }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="lab-modal-header">VERIFIED EXPERIMENT ARTIFACT</div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+              <span className="ap-card-kicker">Verified experiment artifact</span>
+              <button type="button" className="ap-modal-close" onClick={onClose} aria-label="Close viewer">
+                <X size={18} />
+              </button>
+            </div>
             <img src={imgSrc} alt={imgAlt} className="lab-modal-img" />
           </Motion.div>
         </Motion.div>
@@ -121,25 +153,27 @@ function ArtifactViewer({ isOpen, onClose, imgSrc, imgAlt }) {
 
 export default function InnovationJourney() {
   const heroRef = useRef(null);
-  const darkLoopRef = useRef(null);
+  const reduce = useReducedMotion();
 
   const [activeLoopIdx, setActiveLoopIdx] = useState(0);
   const [archiveFilter, setArchiveFilter] = useState("all");
   const [viewer, setViewer] = useState({ isOpen: false, src: "", alt: "" });
 
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const stageY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -32]);
+
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
 
-  const handleSpotlight = useCallback((ref, varX, varY) => (e) => {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    ref.current.style.setProperty(varX, `${e.clientX - rect.left}px`);
-    ref.current.style.setProperty(varY, `${e.clientY - rect.top}px`);
-  }, []);
-
   const openViewer = (src, alt) => setViewer({ isOpen: true, src, alt });
   const closeViewer = () => setViewer((prev) => ({ ...prev, isOpen: false }));
+
+  const rise = (delay) => ({
+    initial: { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.85, ease: EASE, delay },
+  });
 
   const activeLoop = LOOP_STAGES[activeLoopIdx];
   const visibleArchive = ARCHIVE_ITEMS.filter((item) =>
@@ -161,243 +195,217 @@ export default function InnovationJourney() {
         imgAlt={viewer.alt}
       />
 
-      <div className="lab-page">
-        {/* ============================================================
-            ACT 01 — APPLE LAB HERO + 3D CORE STAGE
-            ============================================================ */}
-        <section
-          ref={heroRef}
-          onMouseMove={handleSpotlight(heroRef, "--imx", "--imy")}
-          className="lab-hero"
-          data-nav-theme="light"
-        >
-          <div className="lab-hero-spotlight" aria-hidden="true" />
-          <div className="lab-bounds">
-            <div className="lab-hero-grid">
-              <div>
-                <div className="lab-hero-meta">
-                  <Sparkles size={12} color="#0071e3" />
-                  <span>LAB / 01 &middot; INNOVATION &amp; RESEARCH LAYER</span>
-                </div>
+      <div className="ap-page">
+        {/* ═════════ 1 · SPLIT LAB HERO + SPATIAL CORE STAGE ═════════ */}
+        <section ref={heroRef} className="ap-hero-wrap" data-nav-theme="light">
+          <div className="ap-hero-split">
+            <div>
+              <Motion.p className="ap-eyebrow" {...rise(0.05)}>
+                <span className="ap-live" aria-hidden="true" />
+                Lab / 01 · Innovation &amp; Research Layer
+              </Motion.p>
 
-                <Motion.h1
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                  className="lab-hero-headline"
-                >
-                  Curiosity starts{" "}
-                  <span className="lab-hl-muted">the architecture.</span>
-                </Motion.h1>
+              <h1 className="ap-hero-title">
+                <Motion.span className="ap-line" {...rise(0.12)}>Curiosity starts</Motion.span>
+                <Motion.span className="ap-line ap-gradient" {...rise(0.22)}>the architecture.</Motion.span>
+              </h1>
 
-                <p className="lab-hero-sub">
-                  Experiments, tight constraints, and public engineering signals shape every product I take into production.
-                </p>
+              <Motion.p className="ap-hero-sub" {...rise(0.32)}>
+                Experiments, tight constraints, and public engineering signals shape every product I take into production.
+              </Motion.p>
 
-                <div className="lab-hero-tag">
-                  <span>RESEARCH</span>
-                  <span className="tag-dot">&middot;</span>
-                  <span>24H CONSTRAINTS</span>
-                  <span className="tag-dot">&middot;</span>
-                  <span>SYSTEMS ENGINEERING</span>
-                </div>
-              </div>
+              <Motion.div className="ap-ctas" {...rise(0.42)}>
+                <a href="#iteration-model" className="ap-btn ap-btn-primary">
+                  Explore iteration model
+                </a>
+                <a href="#workshop-vault" className="ap-btn ap-btn-secondary">
+                  Inspect vault
+                </a>
+              </Motion.div>
 
-              <div className="lab-spatial-bento">
-                <div className="lab-spatial-head">
-                  <span className="lab-spatial-dot" aria-hidden="true" />
-                  <span>SELECTED SYSTEM ARCHITECTURES &middot; LIVE ARCHIVE</span>
-                </div>
-                <div className="lab-spatial-stage">
-                  <SpatialArchitectureCore />
-                </div>
-              </div>
+              <Motion.div style={{ marginTop: 18 }} {...rise(0.48)}>
+                <Link className="ap-text-link" to="/credentials">
+                  View verified credentials <ChevronRight size={16} strokeWidth={2.2} />
+                </Link>
+              </Motion.div>
+
+              <Motion.dl className="ap-stats" {...rise(0.54)}>
+                <div><dd>24h</dd><dt>Hackathon constraint</dt></div>
+                <div><dd>5</dd><dt>Iteration stages</dt></div>
+                <div><dd>6</dd><dt>Workshop archives</dt></div>
+              </Motion.dl>
             </div>
+
+            <Motion.div
+              className="ap-stage-shell"
+              style={{ y: stageY }}
+              initial={{ opacity: 0, y: 40, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 1.0, ease: EASE, delay: 0.25 }}
+            >
+              <div className="ap-glow" aria-hidden="true" />
+              <div className="ap-card lab-spatial-card">
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+                  <span className="ap-live" aria-hidden="true" />
+                  <span className="ap-card-kicker">Selected system architectures · Live archive</span>
+                </div>
+                <SpatialArchitectureCore />
+              </div>
+            </Motion.div>
           </div>
         </section>
 
-        {/* ============================================================
-            ACT 02 — DARK TITANIUM EXPERIMENT LOOP CONSOLE
-            ============================================================ */}
-        <section
-          ref={darkLoopRef}
-          onMouseMove={handleSpotlight(darkLoopRef, "--lmx", "--lmy")}
-          className="lab-loop-titanium"
-          data-nav-theme="dark"
-        >
-          <div className="lab-loop-spotlight" aria-hidden="true" />
-          <div className="lab-bounds lab-loop-inner">
-            <div className="lab-loop-header">
-              <span className="lab-titanium-eyebrow">01 &middot; ITERATION MODEL</span>
-              <h2 className="lab-titanium-title">How experiments mature into systems.</h2>
-            </div>
+        {/* ═════════ 2 · DARK ITERATION MODEL CONSOLE ═════════ */}
+        <section id="iteration-model" className="ap-section ap-section-dark" data-nav-theme="dark">
+          <div className="ap-bounds">
+            <p className="ap-kicker">Iteration model</p>
+            <h2 className="ap-h2">
+              How experiments
+              <span className="ap-gradient"> mature into systems.</span>
+            </h2>
+            <p className="ap-section-sub">
+              Every production capability begins as a disciplined loop under real constraints.
+            </p>
 
-            <div className="lab-loop-console">
-              <div className="lab-loop-rail" role="tablist" aria-label="Experiment Loop">
-                {LOOP_STAGES.map((item, idx) => {
-                  const isActive = activeLoopIdx === idx;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveLoopIdx(idx)}
-                      className={`lab-loop-btn ${isActive ? "active" : ""}`}
-                    >
-                      <span className="lab-lb-num">{item.id}</span>
-                      <span className="lab-lb-word">{item.step}</span>
-                      <ArrowRight size={14} className="lab-lb-arrow" />
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="lab-loop-display">
-                <AnimatePresence mode="wait">
-                  <Motion.div
-                    key={activeLoop.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.26 }}
-                    className="lab-loop-card"
+            <div className="ap-console">
+              <div className="ap-rail" role="tablist" aria-label="Experiment Loop">
+                {LOOP_STAGES.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeLoopIdx === idx}
+                    onClick={() => setActiveLoopIdx(idx)}
+                    className={`ap-rail-btn ${activeLoopIdx === idx ? "is-active" : ""}`}
                   >
-                    <div className="lab-lc-meta">
-                      <span className="lab-lc-phase">STEP {activeLoop.id} / 05</span>
-                      <span className="lab-lc-ex">{activeLoop.example}</span>
-                    </div>
-                    <h3 className="lab-lc-word">{activeLoop.step}</h3>
-                    <p className="lab-lc-micro">{activeLoop.micro}</p>
-                    <p className="lab-lc-detail">{activeLoop.detail}</p>
-                  </Motion.div>
-                </AnimatePresence>
+                    <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: "#2997ff" }}>{item.id}</span>
+                      <span style={{ fontFamily: "var(--ap-display)", fontSize: 17, fontWeight: 700 }}>
+                        {item.step}
+                      </span>
+                    </span>
+                    <ArrowRight size={14} />
+                  </button>
+                ))}
               </div>
+
+              <AnimatePresence mode="wait">
+                <Motion.div
+                  key={activeLoop.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25, ease: EASE }}
+                  className="lab-loop-display"
+                >
+                  <div className="lab-loop-top">
+                    <span className="ap-period ap-period-dark">Step {activeLoop.id} / 05</span>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: "#2997ff" }}>{activeLoop.example}</span>
+                  </div>
+                  <h3 className="lab-loop-word ap-gradient">{activeLoop.step}</h3>
+                  <p className="lab-loop-micro">{activeLoop.micro}</p>
+                  <p className="lab-loop-detail">{activeLoop.detail}</p>
+                </Motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </section>
 
-        {/* ============================================================
-            ACT 03 — VEGACODE 24-HOUR CONSTRAINT SPOTLIGHT
-            ============================================================ */}
-        <section className="lab-constraint-section" data-nav-theme="light">
-          <div className="lab-bounds">
-            <div className="lab-vega-bento">
-              <div className="lab-vega-copy">
-                <span className="lab-section-label">
-                  <Clock size={12} style={{ marginRight: "6px", verticalAlign: "middle" }} />
-                  02 &middot; EXPERIMENT BENCHMARK
-                </span>
-                <h2 className="vegacode-big-time">24 HOURS</h2>
-                <blockquote className="constraint-thesis">
-                  &ldquo;Constraints sharpen engineering decisions.&rdquo;
-                </blockquote>
+        {/* ═════════ 3 · VEGACODE 24-HOUR CONSTRAINT BENCHMARK ═════════ */}
+        <section className="ap-section ap-section-white" data-nav-theme="light">
+          <div className="ap-bounds">
+            <div className="ap-card" style={{ background: "#fbfbfd" }}>
+              <div className="lab-vega-grid">
+                <div>
+                  <p className="ap-kicker" style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+                    <Clock size={16} color="#0071e3" />
+                    Experiment benchmark
+                  </p>
+                  <h2 className="lab-vega-num ap-gradient">24 HOURS</h2>
+                  <p className="lab-vega-quote">
+                    &ldquo;Constraints sharpen engineering decisions.&rdquo;
+                  </p>
 
-                <div className="vegacode-meta-row">
-                  <div className="vm-item">
-                    <span className="vm-key">EVENT</span>
-                    <span className="vm-val">VegaCode National Hackathon</span>
-                  </div>
-                  <div className="vm-item">
-                    <span className="vm-key">SIGNAL</span>
-                    <span className="vm-val">Rapid Scoping &middot; Teamwork &middot; Execution</span>
+                  <div className="lab-vega-meta">
+                    <div>
+                      <span className="ap-card-kicker">Event</span>
+                      <span style={{ fontWeight: 700, fontSize: 16, marginTop: 4 }}>VegaCode National Hackathon</span>
+                    </div>
+                    <div>
+                      <span className="ap-card-kicker">Signal</span>
+                      <span style={{ fontWeight: 700, fontSize: 16, marginTop: 4 }}>Rapid Scoping · Teamwork · Execution</span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <ScaleReveal className="vegacode-artifact-wrapper">
                 <button
                   type="button"
-                  className="lab-artifact-btn"
+                  className="lab-artifact-btn is-cert"
                   onClick={() => openViewer(vegacodeImg, "VegaCode National Hackathon Certificate")}
                   aria-label="View VegaCode National Hackathon Certificate"
                 >
                   <img src={vegacodeImg} alt="VegaCode National Hackathon Certificate" loading="lazy" />
-                  <div className="lab-artifact-hover">
-                    <span>INSPECT CERTIFICATE ↗</span>
-                  </div>
+                  <span className="lab-artifact-pill">
+                    <Eye size={14} /> Inspect certificate
+                  </span>
                 </button>
-              </ScaleReveal>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ============================================================
-            ACT 04 — PUBLIC SIGNAL EVIDENCE
-            ============================================================ */}
-        <section className="lab-public-section" data-nav-theme="light">
-          <div className="lab-bounds">
-            <Reveal y={14} duration={0.7}>
-              <span className="lab-section-label">03 &middot; PUBLIC TELEMETRY</span>
-              <h2 className="lab-sub-headline">Work that leaves a public trail.</h2>
-            </Reveal>
+        {/* ═════════ 4 · PUBLIC TELEMETRY ═════════ */}
+        <section className="ap-section ap-section-pearl" data-nav-theme="light">
+          <div className="ap-bounds">
+            <p className="ap-kicker">Public telemetry</p>
+            <h2 className="ap-h2">Work that leaves a public trail.</h2>
 
-            <div className="pub-archive-grid">
-              {[
-                {
-                  num: "01 / CODE",
-                  title: "GitHub",
-                  url: "https://github.com/thenameisbhagavan",
-                  img: githubImg,
-                  alt: "GitHub Profile Screenshot",
-                },
-                {
-                  num: "02 / ALGORITHMS",
-                  title: "LeetCode",
-                  url: "https://leetcode.com/u/AxZsDhEeto/",
-                  img: leetcodeImg,
-                  alt: "LeetCode Profile Screenshot",
-                },
-                {
-                  num: "03 / NETWORK",
-                  title: "LinkedIn",
-                  url: "https://www.linkedin.com/in/thenameisbhagavan",
-                  img: linkedInProfileImg,
-                  alt: "LinkedIn Profile Screenshot",
-                },
-              ].map((card) => (
-                <div key={card.num} className="pub-card">
-                  <div className="pub-card-head">
-                    <span className="pub-card-num">{card.num}</span>
-                    <div className="pub-card-title-row">
-                      <h3 className="pub-card-title">{card.title}</h3>
-                      <a
-                        href={card.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="pub-ext-link"
-                      >
-                        <span>LIVE PROFILE</span>
-                        <ArrowUpRight size={13} />
-                      </a>
+            <div className="ap-bento-3">
+              {PUBLIC_TRAILS.map((card) => (
+                <article key={card.kicker} className="ap-card" style={{ padding: 22 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 14 }}>
+                    <div>
+                      <span className="ap-card-kicker">{card.kicker}</span>
+                      <h3 className="ap-card-title" style={{ marginTop: 2 }}>{card.title}</h3>
                     </div>
+                    <a
+                      href={card.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ap-text-link"
+                      style={{ fontSize: 14 }}
+                    >
+                      Live profile <ArrowUpRight size={14} />
+                    </a>
                   </div>
+
                   <button
                     type="button"
-                    className="lab-artifact-btn pub-artifact-btn"
+                    className="lab-artifact-btn"
                     onClick={() => openViewer(card.img, card.alt)}
+                    aria-label={`Inspect ${card.title} snapshot`}
                   >
                     <img src={card.img} alt={card.alt} loading="lazy" />
-                    <div className="lab-artifact-hover">INSPECT SNAPSHOT ↗</div>
+                    <span className="lab-artifact-pill">
+                      <Eye size={13} /> Inspect snapshot
+                    </span>
                   </button>
-                </div>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ============================================================
-            ACT 05 — FILTERABLE EXPERIMENTAL ARCHIVE
-            ============================================================ */}
-        <section className="lab-archive-section" data-nav-theme="light">
-          <div className="lab-bounds">
-            <div className="lab-arch-top">
+        {/* ═════════ 5 · FILTERABLE EXPERIMENTAL VAULT ═════════ */}
+        <section id="workshop-vault" className="ap-section ap-section-white" data-nav-theme="light">
+          <div className="ap-bounds">
+            <div className="ap-section-head-split">
               <div>
-                <span className="lab-section-label">04 &middot; EXPERIMENTAL VAULT</span>
-                <h2 className="lab-sub-headline">Workshops across disciplines.</h2>
+                <p className="ap-kicker">Experimental vault</p>
+                <h2 className="ap-h2">Workshops across disciplines.</h2>
               </div>
 
-              <div className="lab-filter-tabs" role="tablist" aria-label="Filter workshop archive">
+              <div className="ap-segmented" role="tablist" aria-label="Filter workshop archive">
                 {[
                   { id: "all", label: "All (06)" },
                   { id: "ai", label: "AI & Data (02)" },
@@ -410,7 +418,7 @@ export default function InnovationJourney() {
                     role="tab"
                     aria-selected={archiveFilter === f.id}
                     onClick={() => setArchiveFilter(f.id)}
-                    className={`lab-filter-btn ${archiveFilter === f.id ? "active" : ""}`}
+                    className={`ap-seg-btn ${archiveFilter === f.id ? "is-active" : ""}`}
                   >
                     {f.label}
                   </button>
@@ -418,46 +426,46 @@ export default function InnovationJourney() {
               </div>
             </div>
 
-            <div className="archive-list-grid">
+            <div className="ap-bento-3">
               {visibleArchive.map((item) => (
-                <div key={item.id} className="archive-item-card">
-                  <div className="arc-header">
-                    <span className="arc-num">{item.id}</span>
-                    <span className="arc-cat">{item.category}</span>
+                <article key={item.id} className="ap-bento-card" style={{ minHeight: 190 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+                    <span className="ap-period">{item.id}</span>
+                    <span className="ap-card-kicker" style={{ color: "var(--ap-blue)" }}>{item.category}</span>
                   </div>
-                  <h3 className="arc-title">{item.title}</h3>
+                  <h3 className="ap-card-title" style={{ marginTop: 14 }}>{item.title}</h3>
                   <button
                     type="button"
-                    className="arc-view-btn"
+                    className="ap-card-meta"
+                    style={{ background: "transparent", border: "none", padding: 0, paddingTop: 12, cursor: "pointer" }}
                     onClick={() => openViewer(item.img, item.alt)}
                   >
-                    <span>VIEW CERTIFICATE</span>
-                    <ArrowUpRight size={13} />
+                    View certificate <ArrowUpRight size={14} />
                   </button>
-                </div>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ============================================================
-            ACT 06 — FINAL CTA
-            ============================================================ */}
-        <section className="lab-final-section" data-nav-theme="light">
-          <div className="lab-bounds text-center">
-            <h2 className="lab-final-headline">
+        {/* ═════════ 6 · CLOSING ═════════ */}
+        <section className="ap-closing" data-nav-theme="dark">
+          <div className="ap-bounds">
+            <h2 className="ap-closing-title">
               Not every experiment becomes a product.
+              <span className="ap-gradient"> Every serious experiment upgrades what gets built next.</span>
             </h2>
-            <p className="lab-final-sub">
-              Every serious experiment upgrades what gets built next.
-            </p>
-            <MagneticLink strength={0.2}>
-              <Link to="/work" className="lab-cta-button apple-pressable">
-                <Terminal size={15} />
-                <span>Explore Production Systems</span>
-                <ArrowRight size={15} />
+            <div className="ap-closing-links">
+              <Link to="/work" className="ap-btn ap-btn-primary">
+                Explore production systems
               </Link>
-            </MagneticLink>
+              <Link to="/resume" className="ap-btn ap-btn-ghost">
+                View résumé
+              </Link>
+              <Link to="/connect" className="ap-text-link ap-text-link-dark">
+                Start a conversation <ChevronRight size={16} strokeWidth={2.2} />
+              </Link>
+            </div>
           </div>
         </section>
 

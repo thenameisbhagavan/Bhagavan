@@ -1,19 +1,115 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
-import { X, ArrowRight, ArrowUpRight, Download, ZoomIn, ZoomOut, Check, Copy } from "lucide-react";
+import { m as Motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import {
+  X, ArrowRight, ArrowUpRight, Download, ZoomIn, ZoomOut, Check, Copy, ChevronRight,
+  Briefcase, Layers, GraduationCap, Mic, Eye,
+} from "lucide-react";
 import SEO from "../components/SEO";
 import BrandSignature from "../components/BrandSignature";
-import Reveal from "../components/motion/Reveal";
-import MaskReveal from "../components/motion/MaskReveal";
-import ScaleReveal from "../components/motion/ScaleReveal";
-import MagneticLink from "../components/motion/MagneticLink";
-import "../styles/Resume.css";
+import "../styles/Resume.css"; // full-screen viewer styles (lrv-*)
+import "../styles/ResumeApple.css";
 
-// ─── Single Canonical Resume Assets (PDF + High-Res Image) ────────────────────
 import resumePdf from "../assets/Bhagavan_Resume.pdf";
 import resumeImage from "../assets/Bhagavan_Resume.jpg";
 
-// ─── Live Full-Screen Document Viewer (Apple QuickLook Style) ─────────────────
+const EASE = [0.16, 1, 0.3, 1];
+
+/* ─────────────────────────────────────────────────────────────────────────
+   RÉSUMÉ CONTENT (single source for the structured record)
+   ───────────────────────────────────────────────────────────────────────── */
+const SUMMARY =
+  "Software Engineer and AI/Data Science Trainer with hands-on experience in Python development, Machine Learning, Deep Learning, NLP, Generative AI, LLM integration, and full-stack application development. Experienced in engineering AI-powered platforms, bilingual voice assistants, assessment automation, and REST APIs using FastAPI, Next.js, React.js, TypeScript, and MongoDB. Contributing to DV Labs, an AI-Guided Capstone-to-Career Platform, through end-to-end product development, AI integration, and engineering workflows — while delivering practical technical training in Python, Data Science, Machine Learning, and Generative AI.";
+
+const EXPERIENCE = [
+  {
+    role: "Developer & Data Science Trainer",
+    org: "Data Valley Training, Placements & IT Solutions",
+    place: "Vijayawada",
+    period: "Aug 2026 – Present",
+    current: true,
+    bullets: [
+      "Deliver practical, project-based training in Python, Data Science, Machine Learning, Deep Learning, NLP, and Generative AI, translating technical concepts into hands-on coding exercises.",
+      "Design structured course materials, technical demonstrations, coding assignments, and assessments that support progressive student learning.",
+      "Contribute to application development using Python, FastAPI, Flask, React.js, and MongoDB — REST API integration, authentication, and backend workflows.",
+    ],
+  },
+  {
+    role: "Software Development Intern",
+    org: "StudyOwl Education Pvt. Ltd.",
+    place: "Remote",
+    period: "Jan – Apr 2025",
+    bullets: ["Developed RESTful APIs, authentication modules, and backend services using Node.js, Express.js, and MongoDB."],
+  },
+  {
+    role: "Machine Learning Intern",
+    org: "Blackbucks",
+    place: "Remote",
+    period: "May – Jun 2024",
+    bullets: ["Developed Python data-preprocessing pipelines using Pandas and NumPy for Machine Learning applications."],
+  },
+];
+
+const PROJECTS = [
+  {
+    name: "DV Labs",
+    kind: "AI-Guided Capstone-to-Career Platform",
+    period: "2026 – Present",
+    url: "https://labs.datavalley.ai",
+    domain: "labs.datavalley.ai",
+    stack: ["Next.js", "React", "TypeScript", "MongoDB Atlas", "Scout AI", "AI APIs"],
+    bullets: [
+      "Engineered six-stage bilingual video masterclasses with Telugu narration and AI avatar interactions, guiding students from problem definition to implementation and viva defense.",
+      "Developed a 600-question assessment system, vision-based proctoring, answer persistence, automated certificates, faculty dashboards, AI Viva Voce evaluation and originality reports; contributed to auth, security, reliability, cloud storage and CI/CD.",
+    ],
+  },
+  {
+    name: "DHEERGAYUSH",
+    kind: "Bilingual AI Voice Assistant & 2D Avatar",
+    period: "2026",
+    url: "https://dheergayush.com",
+    domain: "dheergayush.com",
+    stack: ["Next.js 15", "React 19", "TypeScript", "OpenAI", "Gemini", "Web Audio API"],
+    bullets: [
+      "Built an end-to-end interactive 2D doctor avatar with real-time audio-driven lip-sync, facial animation, gestures, and Telugu, English and Tanglish voice interaction.",
+      "Integrated GPT-4o-mini, GPT-4o-mini-TTS, Gemini fallback, 24 FAQs, 48 bilingual audio clips, lexical RAG over 70 knowledge records, SHA-256 audio caching, streaming responses, emergency detection and site navigation.",
+    ],
+  },
+];
+
+const SKILLS = [
+  { label: "Programming", items: ["Python", "JavaScript", "SQL"] },
+  { label: "AI & Data Science", items: ["Machine Learning", "Deep Learning", "NLP", "Generative AI", "LLM Integration", "RAG", "Agentic AI", "Prompt Engineering", "Pandas", "NumPy", "scikit-learn"] },
+  { label: "Backend & APIs", items: ["FastAPI", "Flask", "NestJS", "Node.js", "Express.js", "REST APIs", "JWT Auth", "Postman"] },
+  { label: "Frontend", items: ["React.js", "Next.js", "TypeScript", "HTML5", "CSS3", "Three.js", "Framer Motion"] },
+  { label: "AI & Voice", items: ["OpenAI APIs", "Google Gemini", "Speech Recognition", "Text-to-Speech", "Web Speech API", "Web Audio API"] },
+  { label: "Databases", items: ["MongoDB", "PostgreSQL", "MySQL", "Redis"] },
+  { label: "Tools & Deployment", items: ["Git", "GitHub", "Jupyter", "Docker", "Vercel", "Render", "Cloudflare", "Power Platform"] },
+];
+
+const ACHIEVEMENTS = [
+  "Delivered a one-week hands-on workshop on Generative AI and Prompt Engineering to 150+ students at PACE College of Engineering, Ongole.",
+  "Delivered a technical talk on AI Innovation and Startup Opportunities at P.B.R. Visvodaya Institute of Technology & Science, Kavali (October 2026) — recognised with an IQAC appreciation letter.",
+  "Built and published a personal engineering portfolio at thenameisbhagavan.in.",
+];
+
+const GLANCE = [
+  { icon: Briefcase, kicker: "Current role", title: "Developer & Data Science Trainer", meta: "Data Valley · Aug 2026 – Present", tone: "blue" },
+  { icon: Layers, kicker: "Flagship platforms", title: "DV Labs & DHEERGAYUSH", meta: "Production AI platforms, live today", tone: "purple" },
+  { icon: GraduationCap, kicker: "Education", title: "B.Tech, AI & Data Science", meta: "JNTUK · 2022 – 2026 · CGPA 7.5", tone: "green" },
+  { icon: Mic, kicker: "Teaching impact", title: "150+ students trained in one workshop", meta: "GenAI & Prompt Engineering · PACE", tone: "orange" },
+];
+
+const PROOF = [
+  { title: "DV Labs", desc: "The capstone-to-career platform, running in production.", href: "https://labs.datavalley.ai", external: true },
+  { title: "DHEERGAYUSH", desc: "Bilingual clinical voice AI with a lip-synced avatar.", href: "https://dheergayush.com", external: true },
+  { title: "Credentials", desc: "30 verified certificates and academic records.", href: "/credentials" },
+  { title: "GitHub", desc: "Code, experiments and engineering in public.", href: "https://github.com/thenameisbhagavan", external: true },
+];
+
+/* ─────────────────────────────────────────────────────────────────────────
+   FULL-SCREEN VIEWER (Quick Look)
+   ───────────────────────────────────────────────────────────────────────── */
 function LiveResumeModal({ isOpen, onClose, imgSrc, pdfSrc }) {
   const [zoomLevel, setZoomLevel] = useState(1);
 
@@ -26,609 +122,394 @@ function LiveResumeModal({ isOpen, onClose, imgSrc, pdfSrc }) {
   }, [isOpen, onClose]);
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
+    document.body.style.overflow = isOpen ? "hidden" : "";
+    if (!isOpen) setZoomLevel(1);
+    return () => {
       document.body.style.overflow = "";
-      setZoomLevel(1);
-    }
+    };
   }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const handleZoomIn = (e) => {
+  const zoom = (delta) => (e) => {
     e.stopPropagation();
-    setZoomLevel((prev) => Math.min(prev + 0.25, 2.5));
-  };
-  const handleZoomOut = (e) => {
-    e.stopPropagation();
-    setZoomLevel((prev) => Math.max(prev - 0.25, 0.5));
-  };
-  const handleResetZoom = (e) => {
-    e.stopPropagation();
-    setZoomLevel(1);
+    setZoomLevel((prev) => Math.min(2.5, Math.max(0.5, prev + delta)));
   };
 
   return (
-    <div className="lrv-modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Live Resume Viewer">
-      {/* Minimalist Floating Control Bar */}
+    <div className="lrv-modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Résumé viewer">
       <div className="lrv-header" onClick={(e) => e.stopPropagation()}>
         <div className="lrv-header-left">
-          <button className="lrv-btn-icon lrv-close-btn" onClick={onClose} aria-label="Close Live Viewer">
+          <button className="lrv-btn-icon lrv-close-btn" onClick={onClose} aria-label="Close viewer">
             <X size={20} />
           </button>
         </div>
-
         <div className="lrv-header-center">
           <span className="lrv-filename">Bhagavan_Resume.pdf</span>
           <div className="lrv-divider"></div>
           <div className="lrv-zoom-controls">
-            <button className="lrv-btn-icon-small" onClick={handleZoomOut} aria-label="Zoom Out" title="Zoom Out">
+            <button className="lrv-btn-icon-small" onClick={zoom(-0.25)} aria-label="Zoom out" title="Zoom out">
               <ZoomOut size={14} />
             </button>
-            <span className="lrv-zoom-text" onClick={handleResetZoom} title="Reset Zoom">
+            <span
+              className="lrv-zoom-text"
+              onClick={(e) => {
+                e.stopPropagation();
+                setZoomLevel(1);
+              }}
+              title="Reset zoom"
+            >
               {Math.round(zoomLevel * 100)}%
             </span>
-            <button className="lrv-btn-icon-small" onClick={handleZoomIn} aria-label="Zoom In" title="Zoom In">
+            <button className="lrv-btn-icon-small" onClick={zoom(0.25)} aria-label="Zoom in" title="Zoom in">
               <ZoomIn size={14} />
             </button>
           </div>
         </div>
-
         <div className="lrv-header-right">
-          <a href={pdfSrc} target="_blank" rel="noopener noreferrer" className="lrv-btn-icon" title="Open PDF in New Tab">
+          <a href={pdfSrc} target="_blank" rel="noopener noreferrer" className="lrv-btn-icon" title="Open PDF in a new tab">
             <ArrowUpRight size={18} />
           </a>
-          <a href={pdfSrc} download="Bhagavan_Resume.pdf" className="lrv-btn-icon" title="Download PDF Resume">
+          <a href={pdfSrc} download="Bhagavan_Resume.pdf" className="lrv-btn-icon" title="Download PDF">
             <Download size={18} />
-          </a>
-          <a href={imgSrc} download="Bhagavan_Resume.jpg" className="lrv-btn-icon" title="Download Resume Image (JPG)">
-            <Download size={18} style={{ color: '#0071e3' }} />
           </a>
         </div>
       </div>
-
-      {/* Main Document Canvas Viewport */}
       <div className="lrv-viewport" onClick={onClose}>
-        <div 
-          className="lrv-document-wrapper"
-          style={{ transform: `scale(${zoomLevel})` }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <img src={imgSrc} alt="Bhagavan Professional Resume" className="lrv-document" loading="eager" />
+        <div className="lrv-document-wrapper" style={{ transform: `scale(${zoomLevel})` }} onClick={(e) => e.stopPropagation()}>
+          <img src={imgSrc} alt="Bhagavan — professional résumé" className="lrv-document" loading="eager" />
         </div>
       </div>
     </div>
   );
 }
 
-const CV_TABS = [
-  { id: "all", label: "All Sections" },
-  { id: "experience", label: "Experience" },
-  { id: "projects", label: "Projects" },
-  { id: "skills", label: "Technical Skills" },
-  { id: "education", label: "Education & Achievements" }
-];
-
-// ─── Main Resume Page Component ───────────────────────────────────────────────
+/* ─────────────────────────────────────────────────────────────────────────
+   PAGE
+   ───────────────────────────────────────────────────────────────────────── */
 export default function Resume() {
   const [isViewerOpen, setIsViewerOpen] = useState(false);
-  const [activeCvSection, setActiveCvSection] = useState("all");
-  const [copiedContact, setCopiedContact] = useState(null);
+  const [copied, setCopied] = useState(null);
+  const heroRef = useRef(null);
+  const reduce = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const paperY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -50]);
+  const paperRotate = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : -3, 0]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
 
-  const handleCopyContact = useCallback((value, key) => {
-    navigator.clipboard.writeText(value).then(() => {
-      setCopiedContact(key);
-      setTimeout(() => setCopiedContact(null), 1800);
+  const copy = useCallback((value, key) => {
+    navigator.clipboard?.writeText(value).then(() => {
+      setCopied(key);
+      setTimeout(() => setCopied(null), 1800);
     });
   }, []);
 
-  const openLiveViewer = useCallback(() => setIsViewerOpen(true), []);
-  const closeLiveViewer = useCallback(() => setIsViewerOpen(false), []);
+  const openViewer = useCallback(() => setIsViewerOpen(true), []);
+  const closeViewer = useCallback(() => setIsViewerOpen(false), []);
+
+  const rise = (delay) => ({
+    initial: { opacity: 0, y: 26 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.9, ease: EASE, delay },
+  });
 
   return (
     <>
-      <SEO 
+      <SEO
         title="Resume | TheNameIsBhagavan"
         description="Official professional record of Siva Satya Sai Bhagavan Gopalajosyula (TheNameIsBhagavan) — Software Engineer & AI/Data Science Trainer at Data Valley Training, Placements & IT Solutions."
         keywords="Bhagavan Resume, TheNameIsBhagavan Resume, Software Engineer CV, AI Data Science Trainer, Generative AI, Data Valley Training Placements IT Solutions, Python Developer Resume"
       />
 
-      <LiveResumeModal 
-        isOpen={isViewerOpen} 
-        onClose={closeLiveViewer} 
-        imgSrc={resumeImage} 
-        pdfSrc={resumePdf}
-      />
+      <LiveResumeModal isOpen={isViewerOpen} onClose={closeViewer} imgSrc={resumeImage} pdfSrc={resumePdf} />
 
-      <div className="res-canonical-page">
-
-        {/* ============================================================
-            ACT 01 — HERO (ONE ENGINEER. ONE RECORD.)
-            ============================================================ */}
-        <section className="res-hero-section" data-nav-theme="light">
-          <div className="res-bounds">
-            
-            <Reveal y={16} duration={0.8}>
-              <div className="res-hero-eyebrow">
-                <span className="res-badge">PROFESSIONAL RECORD / 2024 &ndash; PRESENT</span>
-              </div>
-            </Reveal>
-
-            <MaskReveal duration={1.1} delay={0.1}>
-              <h1 className="res-hero-headline">
-                ONE ENGINEER.<br />
-                ONE PROFESSIONAL RECORD.
-              </h1>
-            </MaskReveal>
-
-            <Reveal y={20} duration={0.9} delay={0.3}>
-              <p className="res-hero-sub">
-                Software development, AI/ML & Generative AI applications, and hands-on technical training &mdash; documented in one current professional record.
-              </p>
-            </Reveal>
-
-            {/* Restrained Metadata Tags */}
-            <Reveal y={16} duration={0.8} delay={0.45}>
-              <div className="res-hero-tags">
-                <span>SOFTWARE DEVELOPMENT</span>
-                <span className="tag-dot">&middot;</span>
-                <span>AI / ML &amp; GENAI</span>
-                <span className="tag-dot">&middot;</span>
-                <span>PYTHON BACKEND</span>
-                <span className="tag-dot">&middot;</span>
-                <span>DATA SCIENCE</span>
-                <span className="tag-dot">&middot;</span>
-                <span>TECHNICAL TRAINING</span>
-              </div>
-            </Reveal>
+      <div className="rz-page">
+        {/* ═════════ 1 · HERO ═════════ */}
+        <section ref={heroRef} className="rz-hero" data-nav-theme="light" data-ax-skip="">
+          <div className="rz-hero-copy">
+            <Motion.p className="rz-eyebrow" {...rise(0.05)}>
+              <span className="rz-live" aria-hidden="true" />
+              Résumé · Updated 2026
+            </Motion.p>
+            <h1 className="rz-hero-title">
+              <Motion.span className="rz-line" {...rise(0.12)}>One engineer.</Motion.span>
+              <Motion.span className="rz-line rz-gradient" {...rise(0.22)}>One record.</Motion.span>
+            </h1>
+            <Motion.p className="rz-hero-sub" {...rise(0.32)}>
+              Software engineering, applied AI and hands-on technical training — documented in one current, verifiable professional record.
+            </Motion.p>
+            <Motion.div className="rz-ctas" {...rise(0.42)}>
+              <button type="button" className="rz-btn rz-btn-primary" onClick={openViewer}>
+                View résumé
+              </button>
+              <a className="rz-btn rz-btn-secondary" href={resumePdf} download="Bhagavan_Resume.pdf">
+                Download PDF
+              </a>
+            </Motion.div>
+            <Motion.a className="rz-text-link" href={resumeImage} download="Bhagavan_Resume.jpg" {...rise(0.5)}>
+              Download as image <ChevronRight size={16} strokeWidth={2.2} />
+            </Motion.a>
+            <Motion.dl className="rz-hero-stats" {...rise(0.58)}>
+              <div><dd>4</dd><dt>Roles & internships</dt></div>
+              <div><dd>2</dd><dt>Production platforms</dt></div>
+              <div><dd>150+</dd><dt>Students in one workshop</dt></div>
+            </Motion.dl>
           </div>
+
+          <Motion.div
+            className="rz-hero-stage"
+            initial={{ opacity: 0, y: 60, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 1.1, ease: EASE, delay: 0.25 }}
+          >
+            <div className="rz-glow" aria-hidden="true" />
+            <Motion.button
+              type="button"
+              className="rz-paper"
+              style={{ y: paperY, rotate: paperRotate }}
+              onClick={openViewer}
+              aria-label="Open the résumé in the full-screen viewer"
+            >
+              <img src={resumeImage} alt="Bhagavan — professional résumé, page one" loading="eager" decoding="async" />
+              <span className="rz-paper-hint">
+                <Eye size={14} strokeWidth={2.2} /> Click to preview
+              </span>
+            </Motion.button>
+          </Motion.div>
         </section>
 
-
-        {/* ============================================================
-            ACT 02 — LIVE RESUME CENTERPIECE
-            ============================================================ */}
-        <section className="res-live-section" data-nav-theme="light">
-          <div className="res-bounds">
-            
-            <div className="res-live-header-bar">
-              <Reveal y={16} duration={0.8}>
-                <div>
-                  <span className="res-section-label">LIVE RESUME</span>
-                  <h2 className="res-live-title">Current Professional Record</h2>
-                </div>
-              </Reveal>
-
-              <Reveal y={16} duration={0.8} delay={0.1}>
-                <div className="res-page-counter">
-                  <span>DOCUMENT PAGE: 01 / 01</span>
-                </div>
-              </Reveal>
-            </div>
-
-            {/* Document Frame */}
-            <ScaleReveal className="res-document-frame">
-              <div 
-                className="res-doc-interactive-wrapper"
-                onClick={openLiveViewer}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === "Enter" && openLiveViewer()}
-                aria-label="Click to open full-screen live resume viewer"
-              >
-                <img 
-                  src={resumeImage} 
-                  alt="Bhagavan Professional Resume" 
-                  className="res-doc-img" 
-                  loading="eager"
-                  decoding="async"
-                />
-
-                <div className="res-doc-hover-overlay">
-                  <div className="rdh-btn">
-                    <span>CLICK TO VIEW FULLSCREEN</span>
-                    <ArrowUpRight size={16} />
-                  </div>
-                </div>
-              </div>
-            </ScaleReveal>
-
-            {/* Primary Action Buttons */}
-            <div className="res-actions-bar">
-              <Reveal y={20} duration={0.9}>
-                <MagneticLink strength={0.3}>
-                  <button className="res-btn-primary apple-pressable" onClick={openLiveViewer}>
-                    <span>VIEW LIVE RESUME</span>
-                    <ArrowRight size={16} />
-                  </button>
-                </MagneticLink>
-              </Reveal>
-
-              <Reveal y={20} duration={0.9} delay={0.15}>
-                <MagneticLink strength={0.3}>
-                  <a 
-                    href={resumePdf} 
-                    download="Bhagavan_Resume.pdf" 
-                    className="res-btn-secondary apple-pressable"
-                  >
-                    <span>DOWNLOAD OFFICIAL RESUME (PDF)</span>
-                    <Download size={16} />
-                  </a>
-                </MagneticLink>
-              </Reveal>
-
-              <Reveal y={20} duration={0.9} delay={0.25}>
-                <MagneticLink strength={0.3}>
-                  <a 
-                    href={resumeImage} 
-                    download="Bhagavan_Resume.jpg" 
-                    className="res-btn-secondary apple-pressable"
-                  >
-                    <span>DOWNLOAD AS IMAGE (JPG)</span>
-                    <Download size={16} />
-                  </a>
-                </MagneticLink>
-              </Reveal>
+        {/* ═════════ 2 · AT A GLANCE ═════════ */}
+        <section className="rz-section rz-glance-section" data-nav-theme="light">
+          <div className="rz-bounds">
+            <p className="rz-kicker">At a glance</p>
+            <h2 className="rz-h2">The short version.</h2>
+            <div className="rz-glance">
+              {GLANCE.map((g) => {
+                const GlanceIcon = g.icon;
+                return (
+                  <article className={`rz-glance-card tone-${g.tone}`} key={g.kicker}>
+                    <span className="rz-glance-icon">
+                      <GlanceIcon size={20} strokeWidth={2} />
+                    </span>
+                    <span className="rz-glance-kicker">{g.kicker}</span>
+                    <h3 className="rz-glance-title">{g.title}</h3>
+                    <span className="rz-glance-meta">{g.meta}</span>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
 
+        {/* ═════════ 3 · THE RECORD (tech-specs layout) ═════════ */}
+        <section className="rz-section rz-record-section" data-nav-theme="light" id="record">
+          <div className="rz-bounds">
+            <p className="rz-kicker">The record</p>
+            <h2 className="rz-h2">Every detail, in one place.</h2>
 
-        {/* ============================================================
-            ACT 02.5 — STRUCTURED DIGITAL RESUME (EDITORIAL TRANSCRIPT)
-            ============================================================ */}
-        <section className="res-transcript-section" data-nav-theme="light" style={{ padding: '60px 0', borderTop: '1px solid rgba(0,0,0,0.06)' }}>
-          <div className="res-bounds">
-            
-            <Reveal y={20} duration={0.9}>
-              <div className="res-cv-toolbar">
-                <div>
-                  <span className="res-section-label">STRUCTURED RECORD</span>
-                  <h2 className="res-sub-headline">Digital Curriculum Vitae</h2>
+            <div className="rz-specs">
+              {/* Identity */}
+              <div className="rz-spec rz-spec-identity">
+                <h3 className="rz-spec-label">Profile</h3>
+                <div className="rz-spec-body">
+                  <p className="rz-name">Siva Satya Sai Bhagavan Gopalajosyula</p>
+                  <p className="rz-title-line">Software Engineer · AI/Data Science Trainer · AI Solutions Developer</p>
+                  <p className="rz-muted">Data Valley Training, Placements &amp; IT Solutions · Vijayawada, Andhra Pradesh</p>
                 </div>
-                <div className="res-cv-tabs" role="tablist" aria-label="Resume Section Filter">
-                  {CV_TABS.map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeCvSection === tab.id}
-                      className={`res-cv-tab ${activeCvSection === tab.id ? 'is-active' : ''}`}
-                      onClick={() => setActiveCvSection(tab.id)}
-                    >
-                      {tab.label}
-                    </button>
+              </div>
+
+              <div className="rz-spec">
+                <h3 className="rz-spec-label">Summary</h3>
+                <div className="rz-spec-body">
+                  <p className="rz-lead">{SUMMARY}</p>
+                </div>
+              </div>
+
+              <div className="rz-spec">
+                <h3 className="rz-spec-label">Experience</h3>
+                <div className="rz-spec-body">
+                  <ol className="rz-timeline">
+                    {EXPERIENCE.map((job) => (
+                      <li key={job.role} className={`rz-job ${job.current ? "is-current" : ""}`}>
+                        <div className="rz-job-head">
+                          <div>
+                            <h4 className="rz-job-role">{job.role}</h4>
+                            <p className="rz-job-org">
+                              {job.org} <span className="rz-muted">· {job.place}</span>
+                            </p>
+                          </div>
+                          <span className="rz-period">
+                            {job.current && <span className="rz-live" aria-hidden="true" />}
+                            {job.period}
+                          </span>
+                        </div>
+                        <ul className="rz-bullets">
+                          {job.bullets.map((b) => (
+                            <li key={b}>{b}</li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+
+              <div className="rz-spec">
+                <h3 className="rz-spec-label">Projects</h3>
+                <div className="rz-spec-body rz-projects">
+                  {PROJECTS.map((p) => (
+                    <article key={p.name} className="rz-project-card">
+                      <div className="rz-project-head">
+                        <div>
+                          <h4 className="rz-project-name">{p.name}</h4>
+                          <p className="rz-muted">{p.kind}</p>
+                        </div>
+                        <span className="rz-period">{p.period}</span>
+                      </div>
+                      <a className="rz-project-link" href={p.url} target="_blank" rel="noopener noreferrer">
+                        {p.domain} <ArrowUpRight size={13} strokeWidth={2.2} />
+                      </a>
+                      <ul className="rz-bullets">
+                        {p.bullets.map((b) => (
+                          <li key={b}>{b}</li>
+                        ))}
+                      </ul>
+                      <div className="rz-chips">
+                        {p.stack.map((s) => (
+                          <span key={s} className="rz-chip">{s}</span>
+                        ))}
+                      </div>
+                    </article>
                   ))}
                 </div>
               </div>
-            </Reveal>
 
-            <div style={{ background: '#ffffff', borderRadius: '24px', border: '1px solid rgba(0,0,0,0.08)', padding: 'clamp(22px, 4vw, 48px)', boxShadow: '0 8px 32px rgba(0,0,0,0.04)' }}>
-              
-                {/* Header Info */}
-              <div style={{ borderBottom: '1px solid rgba(0,0,0,0.08)', paddingBottom: '28px', marginBottom: '32px' }}>
-                <h1 style={{ fontSize: 'clamp(22px, 3.5vw, 36px)', fontWeight: '700', color: '#111111', margin: '0 0 8px 0', letterSpacing: '-0.02em' }}>
-                  Siva Satya Sai Bhagavan Gopalajosyula
-                </h1>
-                <p style={{ fontSize: '15px', color: '#0071E3', fontWeight: '600', margin: '0 0 6px 0', letterSpacing: '0.03em', textTransform: 'uppercase' }}>
-                  Software Engineer &middot; AI/Data Science Trainer &middot; AI Solutions Developer
-                </p>
-                <p style={{ fontSize: '13.5px', color: '#555558', fontWeight: '500', margin: '0 0 14px 0' }}>
-                  Data Valley Training, Placements &amp; IT Solutions &middot; Vijayawada, Andhra Pradesh
-                </p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', fontSize: '13.5px', color: '#666666' }}>
-                  <button
-                    type="button"
-                    className={`res-cv-copy-pill ${copiedContact === 'phone' ? 'is-copied' : ''}`}
-                    onClick={() => handleCopyContact('+91-7569205626', 'phone')}
-                    title="Copy phone number"
-                  >
-                    {copiedContact === 'phone' ? <Check size={12} /> : <Copy size={12} />}
-                    <span>{copiedContact === 'phone' ? 'Copied' : '+91-7569205626'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`res-cv-copy-pill ${copiedContact === 'email' ? 'is-copied' : ''}`}
-                    onClick={() => handleCopyContact('thenameisbhagavan@gmail.com', 'email')}
-                    title="Copy email address"
-                  >
-                    {copiedContact === 'email' ? <Check size={12} /> : <Copy size={12} />}
-                    <span>{copiedContact === 'email' ? 'Copied Email' : 'thenameisbhagavan@gmail.com'}</span>
-                  </button>
-                  <span>&middot;</span>
-                  <a href="https://linkedin.com/in/thenameisbhagavan" target="_blank" rel="noopener noreferrer" style={{ color: '#111111', textDecoration: 'none' }}>linkedin.com/in/thenameisbhagavan</a>
-                  <span>&middot;</span>
-                  <a href="https://github.com/thenameisbhagavan" target="_blank" rel="noopener noreferrer" style={{ color: '#111111', textDecoration: 'none' }}>github.com/thenameisbhagavan</a>
-                  <span>&middot;</span>
-                  <a href="https://www.thenameisbhagavan.in" target="_blank" rel="noopener noreferrer" style={{ color: '#0071E3', textDecoration: 'none', fontWeight: '500' }}>thenameisbhagavan.in</a>
+              <div className="rz-spec">
+                <h3 className="rz-spec-label">Skills</h3>
+                <div className="rz-spec-body rz-skills">
+                  {SKILLS.map((g) => (
+                    <div key={g.label} className="rz-skill-group">
+                      <h4 className="rz-skill-label">{g.label}</h4>
+                      <div className="rz-chips">
+                        {g.items.map((s) => (
+                          <span key={s} className="rz-chip">{s}</span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              {/* 1. Summary */}
-              {activeCvSection === "all" && (
-              <div style={{ marginBottom: '32px' }}>
-                <h3 style={{ fontSize: '14px', fontWeight: '700', letterSpacing: '0.1em', color: '#86868b', textTransform: 'uppercase', marginBottom: '12px' }}>
-                  SUMMARY
-                </h3>
-                <p style={{ fontSize: '15px', color: '#333333', lineHeight: '1.65', margin: 0 }}>
-                  Software Engineer and AI/Data Science Trainer with hands-on experience in Python development, Machine Learning, Deep Learning, NLP, Generative AI, LLM integration, and full-stack application development. Experienced in engineering AI-powered platforms, bilingual voice assistants, assessment automation, and REST APIs using FastAPI, Next.js, React.js, TypeScript, and MongoDB. Contributing to DV Labs, an AI-Guided Capstone-to-Career Platform, through end-to-end product development, AI integration, and engineering workflows. Also experienced in delivering practical technical training in Python, Data Science, Machine Learning, and Generative AI.
-                </p>
-              </div>
-              )}
-
-              {/* 2. Experience */}
-              {(activeCvSection === "all" || activeCvSection === "experience") && (
-              <div style={{ marginBottom: '36px' }}>
-                <h3 style={{ fontSize: '14px', fontWeight: '700', letterSpacing: '0.1em', color: '#86868b', textTransform: 'uppercase', marginBottom: '20px' }}>
-                  EXPERIENCE
-                </h3>
-
-                {/* Data Valley */}
-                <div style={{ marginBottom: '18px', background: '#fbfbfd', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '16px', padding: '24px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
+              <div className="rz-spec">
+                <h3 className="rz-spec-label">Education</h3>
+                <div className="rz-spec-body">
+                  <div className="rz-edu">
                     <div>
-                      <h4 style={{ fontSize: '17px', fontWeight: '700', color: '#111111', margin: 0 }}>
-                        Developer &amp; Data Science Trainer
-                      </h4>
-                      <span style={{ fontSize: '13.5px', color: '#0071E3', fontWeight: '600' }}>
-                        Data Valley Training, Placements &amp; IT Solutions, Vijayawada
-                      </span>
+                      <h4 className="rz-job-role">B.Tech in Artificial Intelligence and Data Science</h4>
+                      <p className="rz-job-org">Ramachandra College of Engineering, Eluru (JNTUK)</p>
                     </div>
-                    <span style={{ fontSize: '12px', color: '#86868b', fontWeight: '700', background: '#ffffff', border: '1px solid rgba(0,0,0,0.08)', padding: '3px 10px', borderRadius: '6px' }}>
-                      Aug 2026 &ndash; Present
-                    </span>
+                    <div className="rz-edu-meta">
+                      <span className="rz-period">2022 – 2026</span>
+                      <span className="rz-cgpa">CGPA 7.5 / 10</span>
+                    </div>
                   </div>
-                  <ul style={{ paddingLeft: '20px', margin: '12px 0 0 0', fontSize: '14px', color: '#444444', lineHeight: '1.65', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <li>Deliver practical, project-based training in Python, Data Science, Machine Learning, Deep Learning, NLP, and Generative AI, translating technical concepts into hands-on coding exercises.</li>
-                    <li>Design structured course materials, technical demonstrations, coding assignments, and assessments to support progressive student learning and practical skill development.</li>
-                    <li>Contribute to application development and engineering activities using Python, FastAPI, Flask, React.js, and MongoDB, including REST API integration, authentication, and backend workflows.</li>
+                </div>
+              </div>
+
+              <div className="rz-spec">
+                <h3 className="rz-spec-label">Achievements</h3>
+                <div className="rz-spec-body">
+                  <ul className="rz-achievements">
+                    {ACHIEVEMENTS.map((a) => (
+                      <li key={a}>
+                        <Check size={16} strokeWidth={2.4} className="rz-check" aria-hidden="true" />
+                        <span>{a}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
+              </div>
 
-                {/* Internships Grid */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-                  <div style={{ background: '#fbfbfd', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '14px', padding: '20px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
-                      <h4 style={{ fontSize: '15.5px', fontWeight: '700', color: '#111111', margin: 0 }}>
-                        Software Development Intern
-                      </h4>
-                      <span style={{ fontSize: '12px', color: '#86868b', fontWeight: '700' }}>Jan &ndash; Apr 2025</span>
-                    </div>
-                    <span style={{ fontSize: '13px', color: '#0071E3', fontWeight: '600', display: 'block', marginBottom: '8px' }}>
-                      StudyOwl Education Pvt. Ltd.
-                    </span>
-                    <p style={{ fontSize: '13.5px', color: '#444444', lineHeight: '1.55', margin: 0 }}>
-                      Developed RESTful APIs, authentication modules, and backend services using Node.js, Express.js, and MongoDB.
-                    </p>
-                  </div>
-
-                  <div style={{ background: '#fbfbfd', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '14px', padding: '20px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
-                      <h4 style={{ fontSize: '15.5px', fontWeight: '700', color: '#111111', margin: 0 }}>
-                        Machine Learning Intern
-                      </h4>
-                      <span style={{ fontSize: '12px', color: '#86868b', fontWeight: '700' }}>May &ndash; Jun 2024 &middot; Remote</span>
-                    </div>
-                    <span style={{ fontSize: '13px', color: '#0071E3', fontWeight: '600', display: 'block', marginBottom: '8px' }}>
-                      Blackbucks
-                    </span>
-                    <p style={{ fontSize: '13.5px', color: '#444444', lineHeight: '1.55', margin: 0 }}>
-                      Developed Python data preprocessing pipelines using Pandas and NumPy for Machine Learning applications.
-                    </p>
-                  </div>
+              <div className="rz-spec">
+                <h3 className="rz-spec-label">Contact</h3>
+                <div className="rz-spec-body rz-contact">
+                  <button type="button" className={`rz-copy ${copied === "email" ? "is-copied" : ""}`} onClick={() => copy("thenameisbhagavan@gmail.com", "email")}>
+                    {copied === "email" ? <Check size={14} /> : <Copy size={14} />}
+                    {copied === "email" ? "Email copied" : "thenameisbhagavan@gmail.com"}
+                  </button>
+                  <button type="button" className={`rz-copy ${copied === "phone" ? "is-copied" : ""}`} onClick={() => copy("+91-7569205626", "phone")}>
+                    {copied === "phone" ? <Check size={14} /> : <Copy size={14} />}
+                    {copied === "phone" ? "Number copied" : "+91 75692 05626"}
+                  </button>
+                  <a className="rz-copy" href="https://linkedin.com/in/thenameisbhagavan" target="_blank" rel="noopener noreferrer">
+                    LinkedIn <ArrowUpRight size={13} />
+                  </a>
+                  <a className="rz-copy" href="https://github.com/thenameisbhagavan" target="_blank" rel="noopener noreferrer">
+                    GitHub <ArrowUpRight size={13} />
+                  </a>
                 </div>
               </div>
-              )}
-
-              {/* 3. Flagship Projects (Directly from Resume) */}
-              {(activeCvSection === "all" || activeCvSection === "projects") && (
-              <div style={{ marginBottom: '36px' }}>
-                <h3 style={{ fontSize: '14px', fontWeight: '700', letterSpacing: '0.1em', color: '#86868b', textTransform: 'uppercase', marginBottom: '20px' }}>
-                  PROJECTS
-                </h3>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '18px' }}>
-                  {/* DV Labs */}
-                  <div style={{ padding: '24px', background: '#fbfbfd', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '16px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
-                      <h4 style={{ fontSize: '16.5px', fontWeight: '700', color: '#111111', margin: 0 }}>
-                        DV Labs &ndash; AI-Guided Capstone-to-Career Platform
-                      </h4>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#86868b' }}>2026 &ndash; Present</span>
-                    </div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-                      <a href="https://labs.datavalley.ai" target="_blank" rel="noopener noreferrer" style={{ fontSize: '12.5px', color: '#0071E3', fontWeight: '650', textDecoration: 'none' }}>
-                        labs.datavalley.ai &#8599;
-                      </a>
-                      <span style={{ color: '#c7c7cc' }}>&middot;</span>
-                      <span style={{ fontSize: '12px', color: '#555558', fontWeight: '550' }}>
-                        Next.js, React, TypeScript, MongoDB Atlas, Scout AI, AI APIs
-                      </span>
-                    </div>
-                    <ul style={{ paddingLeft: '18px', margin: 0, fontSize: '13.5px', color: '#444444', lineHeight: '1.6', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      <li>Engineered six-stage bilingual video masterclasses with Telugu narration and AI avatar interactions, guiding students from problem definition and research to implementation and viva defense.</li>
-                      <li>Developed a 600-question assessment system, vision-based proctoring, student answer persistence, automated certificates, faculty dashboards, AI Viva Voce evaluation, and originality reports; contributed to authentication, security, database reliability, cloud storage, and CI/CD.</li>
-                    </ul>
-                  </div>
-
-                  {/* Dheergayush */}
-                  <div style={{ padding: '24px', background: '#fbfbfd', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '16px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
-                      <h4 style={{ fontSize: '16.5px', fontWeight: '700', color: '#111111', margin: 0 }}>
-                        Dheergayush &ndash; Bilingual AI Voice Assistant &amp; 2D Avatar
-                      </h4>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#86868b' }}>2026</span>
-                    </div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-                      <a href="https://dheergayush.com" target="_blank" rel="noopener noreferrer" style={{ fontSize: '12.5px', color: '#0071E3', fontWeight: '650', textDecoration: 'none' }}>
-                        dheergayush.com &#8599;
-                      </a>
-                      <span style={{ color: '#c7c7cc' }}>&middot;</span>
-                      <span style={{ fontSize: '12px', color: '#555558', fontWeight: '550' }}>
-                        Next.js 15, React 19, TypeScript, OpenAI, Gemini, Web Audio API
-                      </span>
-                    </div>
-                    <ul style={{ paddingLeft: '18px', margin: 0, fontSize: '13.5px', color: '#444444', lineHeight: '1.6', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      <li>Built an end-to-end interactive 2D doctor avatar with real-time audio-driven lip-sync, facial animations, gestures, and Telugu, English, and Tanglish voice interaction.</li>
-                      <li>Integrated GPT-4o-mini, GPT-4o-mini-TTS, Gemini fallback, 24 FAQs, 48 bilingual audio clips, lexical RAG over 70 knowledge records, SHA-256 audio caching, streaming responses, emergency detection, and website navigation.</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-              )}
-
-              {/* 4. Technical Skills */}
-              {(activeCvSection === "all" || activeCvSection === "skills") && (
-              <div style={{ marginBottom: '36px' }}>
-                <h3 style={{ fontSize: '14px', fontWeight: '700', letterSpacing: '0.1em', color: '#86868b', textTransform: 'uppercase', marginBottom: '16px' }}>
-                  TECHNICAL SKILLS
-                </h3>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
-                  {[
-                    { label: "Programming", items: "Python, JavaScript, SQL" },
-                    { label: "AI & Data Science", items: "Machine Learning, Deep Learning, NLP, Generative AI, LLM Integration, RAG, Agentic AI, Prompt Engineering, Pandas, NumPy, scikit-learn" },
-                    { label: "Backend & APIs", items: "FastAPI, Flask, NestJS, Node.js, Express.js, REST APIs, JWT Authentication, Postman" },
-                    { label: "Frontend", items: "React.js, Next.js, TypeScript, HTML5, CSS3, Three.js, Framer Motion" },
-                    { label: "AI & Voice Technologies", items: "OpenAI APIs, Google Gemini, Speech Recognition, Text-to-Speech, Web Speech API, Web Audio API" },
-                    { label: "Databases", items: "MongoDB, PostgreSQL, MySQL, Redis" },
-                    { label: "Tools & Deployment", items: "Git, GitHub, Jupyter Notebook, Docker, Vercel, Render, Cloudflare, Microsoft Power Platform" },
-                  ].map((group) => (
-                    <div key={group.label} style={{ background: '#fbfbfd', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '12px', padding: '16px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#111111', letterSpacing: '0.03em', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
-                        {group.label}
-                      </span>
-                      <span style={{ fontSize: '13.5px', color: '#555558', lineHeight: 1.55, display: 'block' }}>
-                        {group.items}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              )}
-
-              {/* 5. Education & 6. Achievements */}
-              {(activeCvSection === "all" || activeCvSection === "education") && (
-              <>
-              <div style={{ marginBottom: '36px' }}>
-                <h3 style={{ fontSize: '14px', fontWeight: '700', letterSpacing: '0.1em', color: '#86868b', textTransform: 'uppercase', marginBottom: '18px' }}>
-                  EDUCATION
-                </h3>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '8px', padding: '18px 20px', background: '#fbfbfd', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '12px' }}>
-                  <div>
-                    <h4 style={{ fontSize: '16px', fontWeight: '700', color: '#111111', margin: '0 0 4px 0' }}>
-                      B.Tech in Artificial Intelligence and Data Science
-                    </h4>
-                    <div style={{ fontSize: '14px', color: '#333333', fontWeight: '550' }}>
-                      Ramachandra College of Engineering, Eluru (JNTUK)
-                    </div>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <span style={{ fontSize: '13px', color: '#86868b', fontWeight: '700', display: 'block' }}>2022 &ndash; 2026</span>
-                    <span style={{ fontSize: '13px', color: '#0071E3', fontWeight: '700' }}>CGPA: 7.5/10</span>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <h3 style={{ fontSize: '14px', fontWeight: '700', letterSpacing: '0.1em', color: '#86868b', textTransform: 'uppercase', marginBottom: '16px' }}>
-                  ACHIEVEMENTS
-                </h3>
-                <ul style={{ paddingLeft: '20px', margin: 0, fontSize: '14px', color: '#444444', lineHeight: '1.7', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <li>Delivered a one-week hands-on workshop on Generative AI and Prompt Engineering to 150+ students at PACE College of Engineering, Ongole.</li>
-                  <li>Delivered a technical talk on AI Innovation and Startup Opportunities to engineering students at P.B.R. Visvodaya Institute of Technology &amp; Science, Kavali (October 2026).</li>
-                  <li>Built and published a personal engineering portfolio at <a href="https://www.thenameisbhagavan.in" target="_blank" rel="noopener noreferrer" style={{ color: '#0071E3', textDecoration: 'none' }}>https://www.thenameisbhagavan.in</a>.</li>
-                </ul>
-              </div>
-              </>
-              )}
-
             </div>
 
-          </div>
-        </section>
-
-
-        {/* ============================================================
-            ACT 03 — DOCUMENT + EVIDENCE
-            ============================================================ */}
-        <section className="res-evidence-section" data-nav-theme="light">
-          <div className="res-bounds">
-            
-            <Reveal y={20} duration={0.9}>
-              <span className="res-section-label">DOCUMENT / EVIDENCE</span>
-              <h2 className="res-sub-headline">What the document represents.</h2>
-            </Reveal>
-
-            <div className="res-evidence-grid">
-              <Reveal y={24} duration={0.9} className="res-evidence-col">
-                <span className="rec-col-title">THE DOCUMENT</span>
-                <p className="rec-col-desc">
-                  A concise professional record highlighting software engineering, bilingual AI voice interfaces, full-stack platforms, LLM/RAG workflows, and practical technical training across Python, Data Science, and Generative AI.
-                </p>
-              </Reveal>
-
-              <Reveal y={24} duration={0.9} delay={0.15} className="res-evidence-col">
-                <span className="rec-col-title">THE EVIDENCE</span>
-                <div className="rec-signals-list">
-                  <div className="rec-signal-item">
-                    <span className="sig-key">FLAGSHIP PLATFORMS:</span>
-                    <span className="sig-val">DV Labs (labs.datavalley.ai) &middot; Dheergayush (dheergayush.com)</span>
-                  </div>
-                  <div className="rec-signal-item">
-                    <span className="sig-key">CURRENT ROLE:</span>
-                    <span className="sig-val">Developer &amp; Data Science Trainer &mdash; Data Valley Training, Placements &amp; IT Solutions (Aug 2026 &ndash; Present)</span>
-                  </div>
-                  <div className="rec-signal-item">
-                    <span className="sig-key">CORE DISCIPLINES:</span>
-                    <span className="sig-val">Software Engineering &middot; AI/ML &amp; Voice AI &middot; Technical Training</span>
-                  </div>
-                </div>
-              </Reveal>
+            <div className="rz-record-cta">
+              <button type="button" className="rz-btn rz-btn-primary" onClick={openViewer}>
+                View the original document
+              </button>
+              <a className="rz-btn rz-btn-secondary" href={resumePdf} download="Bhagavan_Resume.pdf">
+                <Download size={16} strokeWidth={2} /> Download PDF
+              </a>
             </div>
           </div>
         </section>
 
+        {/* ═════════ 4 · VERIFY IT YOURSELF ═════════ */}
+        <section className="rz-section rz-proof-section" data-nav-theme="light">
+          <div className="rz-bounds">
+            <p className="rz-kicker">Evidence</p>
+            <h2 className="rz-h2">Don&apos;t take the paper&apos;s word for it.</h2>
+            <p className="rz-section-sub">Everything on the résumé is live, public or verifiable. Open it and look.</p>
+            <div className="rz-proof">
+              {PROOF.map((p) =>
+                p.external ? (
+                  <a key={p.title} className="rz-proof-card" href={p.href} target="_blank" rel="noopener noreferrer">
+                    <span className="rz-proof-title">{p.title}</span>
+                    <span className="rz-proof-desc">{p.desc}</span>
+                    <span className="rz-proof-go">
+                      Open <ArrowUpRight size={15} strokeWidth={2.2} />
+                    </span>
+                  </a>
+                ) : (
+                  <Link key={p.title} className="rz-proof-card" to={p.href}>
+                    <span className="rz-proof-title">{p.title}</span>
+                    <span className="rz-proof-desc">{p.desc}</span>
+                    <span className="rz-proof-go">
+                      View <ArrowRight size={15} strokeWidth={2.2} />
+                    </span>
+                  </Link>
+                )
+              )}
+            </div>
+          </div>
+        </section>
 
-        {/* ============================================================
-            ACT 04 — PORTFOLIO CONNECTION & CLOSING
-            ============================================================ */}
-        <section className="res-connection-section" data-nav-theme="dark">
-          <div className="res-bounds text-center">
-            
-            <Reveal y={24} duration={1.0}>
-              <blockquote className="res-editorial-quote">
-                "The resume is the summary.<br />
-                The portfolio is the evidence."
-              </blockquote>
-            </Reveal>
-
-            <Reveal y={20} duration={0.9} delay={0.2}>
-              <div className="res-nav-links-row">
-                <Link to="/work" className="res-nav-link">
-                  <span>EXPLORE THE WORK</span>
-                  <ArrowRight size={14} />
-                </Link>
-                <Link to="/experience" className="res-nav-link">
-                  <span>VIEW THE EXPERIENCE</span>
-                  <ArrowRight size={14} />
-                </Link>
-                <Link to="/connect" className="res-nav-link">
-                  <span>START A CONVERSATION</span>
-                  <ArrowRight size={14} />
-                </Link>
-              </div>
-            </Reveal>
-
-            <Reveal y={24} duration={1.0} delay={0.4}>
-              <h2 className="res-closing-statement">
-                THE DOCUMENT ENDS.<br />
-                THE WORK CONTINUES.
-              </h2>
-            </Reveal>
+        {/* ═════════ 5 · CLOSING ═════════ */}
+        <section className="rz-closing" data-nav-theme="dark">
+          <div className="rz-bounds">
+            <h2 className="rz-closing-title">
+              The résumé is the summary.
+              <span className="rz-gradient"> The portfolio is the evidence.</span>
+            </h2>
+            <div className="rz-closing-links">
+              <Link to="/work" className="rz-btn rz-btn-primary">Explore the work</Link>
+              <Link to="/experience" className="rz-btn rz-btn-ghost">View experience</Link>
+              <Link to="/connect" className="rz-text-link rz-text-link-dark">
+                Start a conversation <ChevronRight size={16} strokeWidth={2.2} />
+              </Link>
+            </div>
           </div>
         </section>
 

@@ -1,22 +1,19 @@
-import React from "react";
-import { m } from "framer-motion";
+import React, { useRef } from "react";
+import { m as Motion } from "framer-motion";
 import logoImg from "../assets/logo.png";
 import "../styles/BrandLoader.css";
 
-const appleEase = [0.16, 1, 0.3, 1];
+const EASE = [0.16, 1, 0.3, 1];
 
 /**
- * BrandLoader — Apple-Inspired Bhagavan Loading Experience
- * 
- * Uses the authentic high-resolution Bhagavan red brand logo with:
- * - Phase 1: Spring entrance & bloom
- * - Phase 2: Gentle ambient red breathing & continuous orbital accent sweep
- * - Phase 3: High-precision indeterminate hairline progress feedback
- * - Phase 4: Seamless dissolve into the portfolio without flash or layout shifts
- * 
- * Modes:
- * - "initial": Complete branded launch experience for initial visit and browser refresh.
- * - "route": Lightweight, responsive Suspense fallback for async chunk downloads during navigation.
+ * BrandLoader — Apple launch sequence
+ *
+ * initial  Full-screen launch: the red B lives in a Liquid Glass app-icon tile
+ *          wrapped by an Apple-Intelligence glow ring; the wordmark reveals
+ *          letter by letter over a slim gradient progress capsule. On exit the
+ *          tile zooms toward the viewer like an iOS app opening.
+ * route    Lightweight Suspense fallback: a small glass capsule with the logo
+ *          and an Apple activity spinner — never a full-screen takeover.
  */
 export default function BrandLoader({
   mode = "initial",
@@ -24,90 +21,107 @@ export default function BrandLoader({
   isExiting = false,
   onExitComplete,
 }) {
-  const isRoute = mode === "route";
+  // If the static HTML splash (index.html) is still on screen, the icon is
+  // already visible in the exact same spot — continue from it, don't re-enter.
+  const continuesSplash = useRef(
+    typeof document !== "undefined" && !!document.getElementById("initial-preloader")
+  ).current;
+
+  if (mode === "route") {
+    return (
+      <Motion.div
+        className="bl-route"
+        role="status"
+        aria-live="polite"
+        aria-label="Loading page"
+        initial={{ opacity: 0, y: -8, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: -6, scale: 0.98 }}
+        transition={{ duration: 0.28, ease: EASE, delay: 0.12 }}
+      >
+        <span className="bl-route-tile">
+          <img src={logoImg} alt="" width="18" height="18" />
+        </span>
+        <span className="bl-spinner" aria-hidden="true">
+          {Array.from({ length: 8 }, (_, i) => (
+            <i key={i} style={{ "--i": i }} />
+          ))}
+        </span>
+        <span className="bl-sr">Loading…</span>
+      </Motion.div>
+    );
+  }
+
+  const letters = label.split("");
 
   return (
-    <m.div
-      className={`brand-loader-overlay mode-${mode} ${isExiting ? "is-exiting" : ""}`}
-      initial={{ opacity: isRoute ? 0.9 : 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 0.98 }}
-      transition={{ duration: isRoute ? 0.22 : 0.38, ease: appleEase }}
-      onAnimationComplete={() => {
-        if (isExiting && onExitComplete) onExitComplete();
-      }}
+    <Motion.div
+      className="bl-overlay"
       role="status"
       aria-live="polite"
       aria-label="Loading TheNameIsBhagavan"
+      initial={{ opacity: 1 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.55, ease: EASE, delay: 0.12 } }}
+      onAnimationComplete={() => {
+        if (isExiting && onExitComplete) onExitComplete();
+      }}
     >
-      {/* Screen Reader Announcement */}
-      <span className="brand-loader-sr-only">Loading TheNameIsBhagavan portfolio...</span>
+      <span className="bl-sr">Loading TheNameIsBhagavan portfolio…</span>
+      <div className="bl-wash" aria-hidden="true" />
 
-      {/* Central Stage Composition */}
-      <m.div
-        className="brand-loader-stage"
-        initial={{ opacity: 0, scale: isRoute ? 0.96 : 0.88 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        transition={
-          isRoute
-            ? { duration: 0.24, ease: appleEase }
-            : { type: "spring", stiffness: 340, damping: 28 }
-        }
+      <Motion.div
+        className="bl-stage"
+        exit={{ scale: 1.14, opacity: 0, filter: "blur(10px)", transition: { duration: 0.6, ease: EASE } }}
       >
-        {/* Ambient Radial Red Breathing Glow */}
-        <div className="brand-loader-ambient-glow" aria-hidden="true" />
+        {/* App-icon tile + Apple-Intelligence ring */}
+        <Motion.div
+          className="bl-icon"
+          initial={continuesSplash ? false : { scale: 0.62, opacity: 0, filter: "blur(14px)" }}
+          animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
+          transition={{ type: "spring", stiffness: 260, damping: 22, mass: 0.9 }}
+        >
+          <span className="bl-ring" aria-hidden="true" />
+          <span className="bl-ring-glow" aria-hidden="true" />
+          <span className="bl-tile">
+            <img src={logoImg} alt="Bhagavan" width="56" height="56" loading="eager" decoding="sync" />
+          </span>
+        </Motion.div>
 
-        {/* Orbital Accent Ring & Genuine Bhagavan Red Logo */}
-        <div className="brand-loader-orbital-wrap">
-          <svg
-            className="brand-loader-orbital-svg"
-            viewBox="0 0 100 100"
-            fill="none"
-            aria-hidden="true"
-          >
-            {/* Ultra-faint circular background guide track */}
-            <circle
-              className="brand-loader-orbital-track"
-              cx="50"
-              cy="50"
-              r="44"
-              strokeWidth="1.2"
-            />
-            {/* Signature rotating brand arc */}
-            <circle
-              className="brand-loader-orbital-arc"
-              cx="50"
-              cy="50"
-              r="44"
-              strokeWidth="2"
-              strokeDasharray="68 208"
-              strokeDashoffset="0"
-            />
-          </svg>
+        {/* Wordmark — letter-by-letter reveal */}
+        <p className="bl-wordmark" aria-hidden="true">
+          {letters.map((ch, i) => (
+            <Motion.span
+              key={i}
+              initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 0.6, ease: EASE, delay: 0.28 + i * 0.028 }}
+            >
+              {ch}
+            </Motion.span>
+          ))}
+        </p>
 
-          {/* Bhagavan Red Logo Mark (Pristine, stable, undistorted) */}
-          <div className="brand-loader-logo-wrap">
-            <img
-              src={logoImg}
-              alt="Bhagavan"
-              className="brand-loader-logo-img"
-              width="62"
-              height="62"
-              loading="eager"
-              decoding="sync"
-            />
-          </div>
-        </div>
+        <Motion.p
+          className="bl-tagline"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.75 }}
+        >
+          Software Engineer · AI Solutions Developer
+        </Motion.p>
 
-        {/* Loading Feedback: Hairline Indeterminate Bar & Editorial Label */}
-        <div className="brand-loader-feedback">
-          <div className="brand-loader-progress-track" aria-hidden="true">
-            <div className="brand-loader-progress-bar" />
-          </div>
-          <p className="brand-loader-label">{label}</p>
-        </div>
-      </m.div>
-    </m.div>
+        {/* Progress capsule */}
+        <Motion.div
+          className="bl-progress"
+          aria-hidden="true"
+          initial={{ opacity: 0, scaleX: 0.6 }}
+          animate={{ opacity: 1, scaleX: 1 }}
+          transition={{ duration: 0.6, ease: EASE, delay: 0.5 }}
+        >
+          <span className="bl-progress-fill" />
+        </Motion.div>
+      </Motion.div>
+    </Motion.div>
   );
 }
