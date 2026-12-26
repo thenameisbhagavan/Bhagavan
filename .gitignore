@@ -22,4 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-*.dmg 
+*.dmg
+
+# Secrets — never commit. .env was tracked in this repo until it was untracked
+# with `git rm --cached .env`; it still exists in history, so any value that
+# was in it before then must be treated as exposed.
+.env
+.env.local
+.env.*.local
+!.env.example

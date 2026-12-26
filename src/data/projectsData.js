@@ -35,14 +35,17 @@ export const ALL_PROJECTS = [
     tagline: "Where vision meets execution.",
     subline: "Milestone-locked projects. Defended in viva. Built for the real world.",
     description: "A Data Valley company development initiative designed to transform engineering capstone development through AI-powered mentorship, research intelligence, structured project engineering, technical evaluation, and career readiness.",
-    contribution: "Software Engineer | Data Valley Engineering Team. Developed web application features, AI evaluation workflows, stage-gated milestone progress models, and assessment integrations as part of the Data Valley engineering team.",
+    contribution: "Software Engineer | Data Valley Engineering Team. Owns the proctoring and integrity engine, the assessment and evaluation platform across six tracks, the AI viva graded against stored model answers, QR-verifiable certificates, the six-stage Project Hub, the publications module, and the production hardening and performance work behind them.",
     technologyStack: [
       "Next.js App Router",
       "React 19",
       "TypeScript",
       "Node.js",
       "MongoDB Atlas",
-      "AI Viva Engine",
+      "MediaPipe Tasks Vision",
+      "MediaPipe Tasks Audio",
+      "GPT-4o-mini",
+      "Monaco Editor",
       "Tailwind CSS"
     ],
     heroImage: dvLabsHeroImg,
@@ -53,16 +56,20 @@ export const ALL_PROJECTS = [
     routeAliases: ["/work/dv-labs"],
     capabilities: [
       {
-        title: "Milestone-Locked Engineering",
-        desc: "Progressive, stage-gated development workflows where deliverables must satisfy strict test baselines before subsequent phases unlock."
+        title: "Proctoring & Integrity Engine",
+        desc: "On-device MediaPipe vision and audio sentinels \u2014 multi-face and gaze monitoring, head-pitch baselines, and speech flagged only when it correlates with lip movement, with the server alone issuing warnings and strikes."
       },
       {
-        title: "AI Viva Defense System",
-        desc: "Automated oral defense interrogations testing candidates on architectural decisions, algorithm trade-offs, and code mechanics."
+        title: "Assessment & Evaluation Platform",
+        desc: "600+ questions randomized across six tracks, server-allocated timers, continuous delta answer sync, tamper-resistant deduplication, and scoring that never leaves the server."
       },
       {
-        title: "Real-World Engineering Baselines",
-        desc: "Replacing tutorial clones with enterprise code standards, automated testing, and comprehensive documentation."
+        title: "AI Viva & Verified Certificates",
+        desc: "Per-project questions generated at project start and graded against stored model answers, plus QR-verifiable certificates with a public verification API and an offline render fallback."
+      },
+      {
+        title: "Project Hub \u2014 Six Gated Stages",
+        desc: "Problem framing through base-paper parsing, abstract, novelty, architecture and the review & viva studio, with a one-click Originality & Authorship report."
       }
     ]
   },

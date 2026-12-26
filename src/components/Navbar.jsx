@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { useLocation, useNavigate } from "react-router-dom";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { FileText, ArrowRight, ArrowUpRight, CornerDownLeft, ChevronRight, ChevronLeft } from "lucide-react";
-import logoImg from "../assets/logo.png";
+import wordmarkImg from "../assets/bhagavan-wordmark.png";
+import resumeNavIcon from "../assets/resume-nav-icon.png";
 import { socialLinks } from "../constants/socialLinks";
 import "../styles/Navbar.css";
 import "../styles/NavbarElevated.css";
@@ -658,7 +659,7 @@ export default function Navbar() {
                 onClick={(e) => { e.preventDefault(); go("/"); }}
                 onMouseEnter={scheduleClose}
               >
-                <img src={logoImg} alt="" />
+                <img src={wordmarkImg} alt="Bhagavan" width="586" height="160" />
               </a>
             </li>
 
@@ -700,7 +701,15 @@ export default function Navbar() {
                 aria-label="Resume"
                 title="Resume"
               >
-                <FileText size={15} strokeWidth={2.1} />
+                <img
+                  src={resumeNavIcon}
+                  alt=""
+                  className="gn-resume-icon"
+                  width="128"
+                  height="128"
+                  loading="lazy"
+                  decoding="async"
+                />
               </a>
             </li>
             <li className="gn-item gn-item-toggle">

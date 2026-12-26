@@ -451,3 +451,215 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   KNOWLEDGE TRANSFER · FIELD DELIVERY BAND
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.wk-kt-sub {
+  max-width: 420px;
+  margin: 0;
+}
+
+.wk-kt-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 48px;
+  align-items: center;
+  margin-top: 44px;
+}
+
+.wk-kt-copy {
+  min-width: 0;
+}
+
+.wk-kt-title {
+  margin: 16px 0 0;
+  font-family: var(--ap-display);
+  font-size: clamp(27px, 2.8vw, 38px);
+  font-weight: 650;
+  letter-spacing: -0.024em;
+  line-height: 1.06;
+  color: var(--ap-ink);
+}
+
+.wk-kt-org {
+  margin: 12px 0 0;
+  font-family: var(--ap-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ap-ink);
+}
+
+.wk-kt-desc {
+  margin: 16px 0 0;
+  max-width: 54ch;
+  font-family: var(--ap-text);
+  font-size: 16.5px;
+  line-height: 1.58;
+  color: var(--ap-muted);
+}
+
+.wk-kt-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 28px;
+  padding-top: 26px;
+  border-top: 1px solid var(--ap-line);
+}
+
+.wk-kt-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wk-kt-stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 3px;
+  border-radius: 9px;
+  color: var(--ap-blue);
+  background: rgba(0, 113, 227, 0.1);
+}
+
+.wk-kt-stat-val {
+  font-family: var(--ap-display);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  color: var(--ap-ink);
+}
+
+.wk-kt-stat-lbl {
+  font-family: var(--ap-text);
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--ap-muted);
+}
+
+/* ── Editorial media collage ───────────────────────────────────────────── */
+.wk-kt-media {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.wk-kt-shot {
+  margin: 0;
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03), 0 20px 48px -30px rgba(0, 0, 0, 0.3);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wk-kt-shot.is-wide {
+  grid-column: 1 / -1;
+}
+
+.wk-kt-shot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: #f5f5f7;
+}
+
+.wk-kt-shot.is-wide img {
+  aspect-ratio: 16 / 9;
+}
+
+.wk-kt-shot.is-doc img {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.wk-kt-shot figcaption {
+  padding: 12px 15px;
+  font-family: var(--ap-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ap-muted);
+  border-top: 1px solid var(--ap-line);
+}
+
+.wk-kt-shot:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04), 0 30px 60px -30px rgba(0, 0, 0, 0.38);
+}
+
+/* ── Module cards ──────────────────────────────────────────────────────── */
+.wk-kt-modules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 44px;
+}
+
+.wk-kt-mod-num {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--ap-display);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #0071e3 0%, #6e5cff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .wk-kt-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+  .wk-kt-desc {
+    max-width: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .wk-kt-modules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 734px) {
+  .wk-kt-sub {
+    max-width: none;
+    margin-top: 16px;
+  }
+  .wk-kt-grid {
+    margin-top: 30px;
+  }
+  .wk-kt-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .wk-kt-media {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wk-kt-shot img,
+  .wk-kt-shot.is-wide img {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wk-kt-shot {
+    transition: none;
+  }
+  .wk-kt-shot:hover {
+    transform: none;
+  }
+}

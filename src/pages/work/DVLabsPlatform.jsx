@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -31,8 +31,184 @@ import "../../styles/DataValleyAssessment.css";
 // Visual Asset
 import dvLabsHeroImg from "../../assets/dvlabs-hero.jpg";
 
+const DELIVERY_METRICS = [
+  { value: "6", label: "Assessment tracks" },
+  { value: "600+", label: "Bank questions" },
+  { value: "6", label: "Project Hub stages" },
+  { value: "122", label: "Offline security checks" },
+  { value: "666\u219282 KB", label: "Project Hub first-load JS" },
+  { value: "130", label: "Verification scripts" },
+];
+
+const OWNED_SYSTEMS = [
+  {
+    id: "proctoring",
+    icon: ShieldCheck,
+    tint: "#34c759",
+    tag: "ON-DEVICE VISION + AUDIO",
+    title: "Proctoring & Integrity Engine",
+    desc:
+      "Full-screen lock, tab-switch detection, multi-face and gaze monitoring, head-pitch and eye-lowering baselines measured against the candidate's own neutral position, and an on-device audio classifier that flags only human speech correlated with lip movement \u2014 never loudness. The server alone issues warnings and strikes; the candidate watches a live integrity timeline in the exam sidebar.",
+    points: [
+      "MediaPipe Tasks Vision face & gaze sentinels",
+      "MediaPipe AudioClassifier + Web Audio VAD",
+      "Lip-movement correlation, environmental-noise rejection",
+      "Gaze deviation separated from mobile detection",
+      "Server-authoritative three-warnings-then-strikes policy",
+      "Unified admin live proctoring dashboard",
+    ],
+  },
+  {
+    id: "assessment",
+    icon: Clock,
+    tint: "#007aff",
+    tag: "SERVER-AUTHORITATIVE SCORING",
+    title: "Assessment & Evaluation Platform",
+    desc:
+      "A dedicated candidate portal alongside in-course exams: randomized assignment from six question banks, synchronized timers with server-side duration allocation, continuous delta answer sync so nothing is lost to a dropped connection, tamper-resistant attempt deduplication, and scoring that never leaves the server.",
+    points: [
+      "60-question engineering assessment, 10-column palette",
+      "Randomized assignment across six tracks",
+      "Continuous background delta sync \u2014 no answer loss",
+      "Tamper-resistant attempt deduplication",
+      "Monaco-powered code questions",
+      "Review & Submit parity across exam types",
+    ],
+  },
+  {
+    id: "viva",
+    icon: Brain,
+    tint: "#af52de",
+    tag: "GRADED AGAINST MODEL ANSWERS",
+    title: "AI Viva & Oral Defense",
+    desc:
+      "Ten project-specific questions and model answers are generated when a project starts, then asked back in Stage 6 and graded one by one against the stored answer \u2014 real marks, never invented ones. Speech synthesis runs behind a watchdog with no cancellation delay and prefetches the first question while the intro audio is still playing.",
+    points: [
+      "Per-project question bank generated with GPT-4o-mini",
+      "Every answer graded against its stored model answer",
+      "Speech-synthesis watchdog, zero cancellation delay",
+      "Q1 prefetch during intro audio, Skip Intro control",
+      "Instant speech-to-text with visual feedback",
+      "Viva score derived only from server-stored answers",
+    ],
+  },
+  {
+    id: "certificates",
+    icon: Award,
+    tint: "#ff9500",
+    tag: "QR-VERIFIABLE",
+    title: "Certificates & Public Verification",
+    desc:
+      "A reusable Data Valley template across six tracks with a 65% eligibility threshold, authenticated name confirmation before issue, and a public QR verify page backed by a REST API. A zero-network vector-canvas fallback still renders a certificate when the client cannot reach the server.",
+    points: [
+      "Dual-mode client/server PDF generation",
+      "Zero-network vector-canvas fallback",
+      "Public verify page and REST verification API",
+      "65% eligibility threshold, score-improvement rules",
+      "Holder confirms full name before issue",
+      "The browser can no longer mint a certificate",
+    ],
+  },
+  {
+    id: "project-hub",
+    icon: Compass,
+    tint: "#5856d6",
+    tag: "CAPSTONE PIPELINE",
+    title: "Project Hub \u2014 Six Gated Stages",
+    desc:
+      "The whole capstone pipeline: problem framing, base-paper parsing, abstract, novelty, architecture, implementation, and the review & viva studio \u2014 with stage gating, masterclass studios, video-assessment modals, and a one-click A4 Originality & Authorship report.",
+    points: [
+      "Six-stage bilingual video tracks with Telugu narration",
+      "Stage gating tied to verification baselines",
+      "Base-paper parsing via pdfjs-dist / unpdf",
+      "Stage 6 Originality & Authorship PDF report",
+      "Times New Roman enforced in .docx / .pptx output",
+      "AI rubric novelty certificate with a real percentile",
+    ],
+  },
+  {
+    id: "publications",
+    icon: Sparkles,
+    tint: "#e62e2d",
+    tag: "HAND-VERIFIED VENUES",
+    title: "Publications & Research Intelligence",
+    desc:
+      "A curated publication-opportunity module with an IEEE filter and pagination, built on a hand-verified venue catalogue carrying real deadlines, hosts and links. External calls surface only when they are genuinely open, with closed and rolling states shown honestly rather than hidden.",
+    points: [
+      "Hand-verified venue catalogue",
+      "WikiCFP integration with a Mongo-backed cache",
+      "IEEE filter, pagination, open / closed / rolling states",
+      "No invented test results or references in papers",
+    ],
+  },
+];
+
+const BUILD_TIMELINE = [
+  {
+    phase: "PHASE 01",
+    period: "Oct 2026",
+    title: "Assessment engine & certificates",
+    desc:
+      "The original assessment data model and unified answers array, the dedicated candidate portal, then certificate generation with QR verification, eligibility rules and the publications module.",
+  },
+  {
+    phase: "PHASE 02",
+    period: "Nov 2026",
+    title: "Proctoring suite & question banks",
+    desc:
+      "End-to-end proctoring with a background vision sentinel, randomized banks across six tracks, server-side authoritative scoring, the dual-mode certificate generator, and the Scout oral-defense workflow.",
+  },
+  {
+    phase: "PHASE 03",
+    period: "Nov 2026",
+    title: "Persistence, telemetry & dual databases",
+    desc:
+      "Faculty dashboard telemetry, multi-collection persistence, strict environment separation across databases, and guaranteed real-time writes to candidate answer records.",
+  },
+  {
+    phase: "PHASE 04",
+    period: "Nov 2026",
+    title: "60-question engineering assessment",
+    desc:
+      "Full UI parity with the course assessment, the audio classifier with lip-movement correlation, gaze deviation reclassified away from mobile detection, and six-stage video masterclasses with gated unlocking.",
+  },
+  {
+    phase: "PHASE 05",
+    period: "Dec 2026",
+    title: "Production hardening & honest scoring",
+    desc:
+      "Session and ownership checks across APIs, rate-limited login, the 122-check offline security suite, viva graded against stored model answers, verified publication venues, and first-load JavaScript cut from 666 KB to 82 KB.",
+  },
+];
+
+const ENGINEERING_PRACTICE = [
+  {
+    icon: CheckCircle2,
+    title: "Honest results by default",
+    desc:
+      "No random feasibility scores, no fabricated test coverage or references, no fake face-check confidence. AI failures are reported rather than papered over, and red placeholders stand where real data does not exist.",
+  },
+  {
+    icon: Lock,
+    title: "Security hardening",
+    desc:
+      "Session and ownership checks across student, team, user and telemetry APIs; rate-limited login; staff-only AI wallet grants; unique per-account passwords; non-enumerating single-use password reset; and a 122-check offline suite in the build.",
+  },
+  {
+    icon: Cpu,
+    title: "Performance engineering",
+    desc:
+      "Project Hub first-load JavaScript cut from 666 KB to 82 KB through code-splitting, lazily loaded charts and previews, right-sized imagery, and polling suspended in hidden tabs.",
+  },
+  {
+    icon: Database,
+    title: "Reliability",
+    desc:
+      "Dual-URI database support with strict environment separation, guaranteed real-time answer writes, startup health checks, and roughly 130 verification and benchmark scripts backing the data model.",
+  },
+];
+
 export default function DVLabsPlatform() {
-  const navigate = useNavigate();
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   useEffect(() => {
@@ -297,90 +473,168 @@ export default function DVLabsPlatform() {
         </div>
       </section>
 
-      {/* ─── Section 02: Core Capabilities ─── */}
-      <section className="dva-section" style={{ background: "#fafafc" }}>
+      {/* ─── Delivery Metrics Band ─── */}
+      <section className="dvl-metrics-band">
         <div className="dva-bounds">
-          <Reveal y={20} duration={0.9}>
-            <span className="dva-section-label">SECTION 02 · CORE CAPABILITIES</span>
-            <h2 className="dva-section-title">The Three Pillars of DV Labs</h2>
+          <Reveal y={18} duration={0.8}>
+            <span className="dvl-band-label">THE RECORD IN NUMBERS</span>
           </Reveal>
-
-          <div className="dva-decisions-grid" style={{ marginTop: '28px' }}>
-            <div className="dva-decision-card">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                <Layers size={18} style={{ color: '#007aff' }} />
-                <span className="dva-decision-problem">PILLAR 01</span>
-              </div>
-              <h3 className="dva-decision-title">Milestone-Locked Projects</h3>
-              <p className="dva-decision-body">
-                Projects are decomposed into sequential, verifiable stages (Phase 01: Architecture &amp; Data Schemas &rarr; Phase 02: Core APIs &amp; Middleware &rarr; Phase 03: Full-Stack Integration &amp; Testing). Subsequent tiers remain strictly locked until automated unit and integration tests pass.
-              </p>
-            </div>
-
-            <div className="dva-decision-card">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                <Brain size={18} style={{ color: '#af52de' }} />
-                <span className="dva-decision-problem">PILLAR 02</span>
-              </div>
-              <h3 className="dva-decision-title">AI Viva Defense System</h3>
-              <p className="dva-decision-body">
-                Upon milestone completion, candidates enter an automated AI viva defense. The system analyzes their repository diffs, identifies architectural choices, and generates unscripted technical questions challenging the engineer to explain their code logic and trade-offs.
-              </p>
-            </div>
-
-            <div className="dva-decision-card">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                <ShieldCheck size={18} style={{ color: '#34c759' }} />
-                <span className="dva-decision-problem">PILLAR 03</span>
-              </div>
-              <h3 className="dva-decision-title">Real-World Engineering Verification</h3>
-              <p className="dva-decision-body">
-                Rather than superficial completion certificates, DV Labs produces verifiable, defensible engineering portfolios backed by automated test reports, code complexity audits, and viva evaluation transcripts.
-              </p>
-            </div>
+          <div className="dvl-metrics-grid">
+            {DELIVERY_METRICS.map((metric, idx) => (
+              <Reveal key={metric.label} y={18} duration={0.8} delay={0.05 * idx}>
+                <div className="dvl-metric">
+                  <span className="dvl-metric-value">{metric.value}</span>
+                  <span className="dvl-metric-label">{metric.label}</span>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ─── Section 03: Technical Contributions ─── */}
+      {/* ─── Section 02: Systems Owned End-to-End ─── */}
+      <section className="dva-section" style={{ background: "#fafafc" }}>
+        <div className="dva-bounds">
+          <Reveal y={20} duration={0.9}>
+            <span className="dva-section-label">SECTION 02 · SYSTEMS OWNED END-TO-END</span>
+            <h2 className="dva-section-title">Six systems, built and maintained</h2>
+          </Reveal>
+
+          <Reveal y={20} duration={0.9} delay={0.12}>
+            <p className="dva-body-p">
+              Everything assessment, proctoring, viva, certificate, publication and Project-Hub-stage related in DV Labs is mine \u2014 designed, built, hardened and kept running in production across roughly 28 commits between October and December 2026.
+            </p>
+          </Reveal>
+
+          <div className="dvl-systems-grid">
+            {OWNED_SYSTEMS.map((sys, idx) => {
+              const SysIcon = sys.icon;
+              return (
+                <Reveal key={sys.id} y={22} duration={0.85} delay={0.05 * idx}>
+                  <article className="dvl-system-card">
+                    <div className="dvl-system-head">
+                      <span className="dvl-system-icon" style={{ color: sys.tint, background: `${sys.tint}16` }}>
+                        <SysIcon size={18} strokeWidth={2} aria-hidden="true" />
+                      </span>
+                      <span className="dvl-system-tag" style={{ color: sys.tint }}>{sys.tag}</span>
+                    </div>
+                    <h3 className="dvl-system-title">{sys.title}</h3>
+                    <p className="dvl-system-desc">{sys.desc}</p>
+                    <ul className="dvl-system-points">
+                      {sys.points.map((pt) => (
+                        <li key={pt}>
+                          <CheckCircle2 size={14} strokeWidth={2.2} aria-hidden="true" />
+                          <span>{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Section 03: Build Timeline ─── */}
       <section className="dva-section">
         <div className="dva-bounds">
           <Reveal y={20} duration={0.9}>
-            <span className="dva-section-label">SECTION 03 · MY CONTRIBUTIONS</span>
-            <h2 className="dva-section-title">What I Engineered as Software Engineer</h2>
+            <span className="dva-section-label">SECTION 03 · BUILD TIMELINE</span>
+            <h2 className="dva-section-title">How it was built, phase by phase</h2>
           </Reveal>
 
-          <Reveal y={20} duration={0.9} delay={0.15}>
-            <p className="dva-body-p">
-              As a <strong>Software Engineer (Data Valley Engineering Team)</strong> at Data Valley Training, Placements &amp; IT Solutions, my technical contributions to DV Labs include:
-            </p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginTop: '24px' }}>
-              <div style={{ padding: '22px', background: '#ffffff', borderRadius: '14px', border: '1px solid rgba(0,0,0,0.06)', boxShadow: '0 4px 16px rgba(0,0,0,0.02)' }}>
-                <h4 style={{ fontSize: '15px', fontWeight: '700', color: '#111111', margin: '0 0 8px 0' }}>Full-Stack Web Engineering</h4>
-                <p style={{ fontSize: '13.5px', color: '#555558', lineHeight: '1.55', margin: 0 }}>
-                  Architected modern web interfaces using Next.js App Router, React 19, TypeScript, and Tailwind CSS with editorial styling and zero layout shift.
-                </p>
-              </div>
+          <div className="dvl-timeline">
+            {BUILD_TIMELINE.map((ph, idx) => (
+              <Reveal key={ph.phase} y={20} duration={0.85} delay={0.05 * idx}>
+                <div className="dvl-timeline-row">
+                  <div className="dvl-timeline-marker" aria-hidden="true">
+                    <span className="dvl-timeline-dot" />
+                    {idx < BUILD_TIMELINE.length - 1 && <span className="dvl-timeline-line" />}
+                  </div>
+                  <div className="dvl-timeline-body">
+                    <div className="dvl-timeline-meta">
+                      <span className="dvl-timeline-phase">{ph.phase}</span>
+                      <span className="dvl-timeline-period">{ph.period}</span>
+                    </div>
+                    <h3 className="dvl-timeline-title">{ph.title}</h3>
+                    <p className="dvl-timeline-desc">{ph.desc}</p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
 
-              <div style={{ padding: '22px', background: '#ffffff', borderRadius: '14px', border: '1px solid rgba(0,0,0,0.06)', boxShadow: '0 4px 16px rgba(0,0,0,0.02)' }}>
-                <h4 style={{ fontSize: '15px', fontWeight: '700', color: '#111111', margin: '0 0 8px 0' }}>AI Viva Question Generation</h4>
-                <p style={{ fontSize: '13.5px', color: '#555558', lineHeight: '1.55', margin: 0 }}>
-                  Structured prompt chains and LLM proxy bridges to synthesize targeted viva questions based on candidate milestone submissions and code diffs.
-                </p>
-              </div>
+      {/* ─── Section 03b: Engineering Practice ─── */}
+      <section className="dva-section" style={{ background: "#fafafc" }}>
+        <div className="dva-bounds">
+          <Reveal y={20} duration={0.9}>
+            <span className="dva-section-label">SECTION 04 · ENGINEERING PRACTICE</span>
+            <h2 className="dva-section-title">The standards that run through all of it</h2>
+          </Reveal>
 
-              <div style={{ padding: '22px', background: '#ffffff', borderRadius: '14px', border: '1px solid rgba(0,0,0,0.06)', boxShadow: '0 4px 16px rgba(0,0,0,0.02)' }}>
-                <h4 style={{ fontSize: '15px', fontWeight: '700', color: '#111111', margin: '0 0 8px 0' }}>Milestone-Locked Progression Engine</h4>
-                <p style={{ fontSize: '13.5px', color: '#555558', lineHeight: '1.55', margin: 0 }}>
-                  Engineered state machines and database schemas in MongoDB Atlas to track phase completion, test validation flags, and lock/unlock triggers.
-                </p>
-              </div>
+          <div className="dvl-practice-grid">
+            {ENGINEERING_PRACTICE.map((pr, idx) => {
+              const PrIcon = pr.icon;
+              return (
+                <Reveal key={pr.title} y={20} duration={0.85} delay={0.05 * idx}>
+                  <article className="dvl-practice-card">
+                    <span className="dvl-practice-icon">
+                      <PrIcon size={18} strokeWidth={2} aria-hidden="true" />
+                    </span>
+                    <h3 className="dvl-practice-title">{pr.title}</h3>
+                    <p className="dvl-practice-desc">{pr.desc}</p>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-              <div style={{ padding: '22px', background: '#ffffff', borderRadius: '14px', border: '1px solid rgba(0,0,0,0.06)', boxShadow: '0 4px 16px rgba(0,0,0,0.02)' }}>
-                <h4 style={{ fontSize: '15px', fontWeight: '700', color: '#111111', margin: '0 0 8px 0' }}>Speech-to-Text &amp; Oral Defense</h4>
-                <p style={{ fontSize: '13.5px', color: '#555558', lineHeight: '1.55', margin: 0 }}>
-                  Integrated browser audio capture with backend speech-to-text endpoints to process candidate viva responses for semantic comprehension evaluation.
-                </p>
+      {/* ─── Section 05: Stack ─── */}
+      <section className="dva-section">
+        <div className="dva-bounds">
+          <Reveal y={20} duration={0.9}>
+            <span className="dva-section-label">SECTION 05 · STACK PULLED IN</span>
+            <h2 className="dva-section-title">What the work required</h2>
+          </Reveal>
+
+          <Reveal y={20} duration={0.9} delay={0.12}>
+            <div className="dvl-stack-groups">
+              <div className="dvl-stack-group">
+                <h4 className="dvl-stack-label"><Terminal size={14} aria-hidden="true" /> Core platform</h4>
+                <div className="dvl-chips">
+                  {["Next.js App Router", "React 19", "TypeScript", "Node.js", "Tailwind CSS", "Vercel"].map((t) => (
+                    <span key={t} className="dvl-chip">{t}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="dvl-stack-group">
+                <h4 className="dvl-stack-label"><ShieldCheck size={14} aria-hidden="true" /> Proctoring</h4>
+                <div className="dvl-chips">
+                  {["MediaPipe Tasks Vision", "MediaPipe Tasks Audio", "Web Audio API", "Head-pitch baselines"].map((t) => (
+                    <span key={t} className="dvl-chip">{t}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="dvl-stack-group">
+                <h4 className="dvl-stack-label"><Code2 size={14} aria-hidden="true" /> Evaluation & deliverables</h4>
+                <div className="dvl-chips">
+                  {["Monaco Editor", "GPT-4o-mini", "jsPDF", "pdf-lib", "qrcode", "docx", "pptxgenjs", "pdfjs-dist"].map((t) => (
+                    <span key={t} className="dvl-chip">{t}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="dvl-stack-group">
+                <h4 className="dvl-stack-label"><Database size={14} aria-hidden="true" /> Data & auth</h4>
+                <div className="dvl-chips">
+                  {["MongoDB Atlas", "Dual-URI connections", "JWT", "bcryptjs", "Recharts"].map((t) => (
+                    <span key={t} className="dvl-chip">{t}</span>
+                  ))}
+                </div>
               </div>
             </div>
           </Reveal>
@@ -391,7 +645,7 @@ export default function DVLabsPlatform() {
       <section className="dva-section" style={{ background: "#fafafc" }}>
         <div className="dva-bounds">
           <Reveal y={20} duration={0.9}>
-            <span className="dva-section-label">CONNECTED COMPANY PROJECT</span>
+            <span className="dva-section-label">SECTION 06 · CONNECTED COMPANY PROJECT</span>
             <h2 className="dva-section-title">Companion Evaluation Engine</h2>
           </Reveal>
 
@@ -416,7 +670,7 @@ export default function DVLabsPlatform() {
       <section className="dva-section">
         <div className="dva-bounds">
           <Reveal y={20} duration={0.9}>
-            <span className="dva-section-label">SECTION 05 · CREDITS &amp; OWNERSHIP</span>
+            <span className="dva-section-label">SECTION 07 · CREDITS &amp; OWNERSHIP</span>
             <h2 className="dva-section-title">Company Product Ownership</h2>
           </Reveal>
 

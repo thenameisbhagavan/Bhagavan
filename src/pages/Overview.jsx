@@ -24,7 +24,9 @@ import {
   Copy,
   Check,
   MapPin,
-  Cpu
+  Cpu,
+  CalendarDays,
+  Award
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { m as Motion, AnimatePresence } from "framer-motion";
@@ -70,6 +72,7 @@ import ScaleReveal from "../components/motion/ScaleReveal";
 import MagneticLink from "../components/motion/MagneticLink";
 import SpringTilt from "../components/motion/SpringTilt";
 import AppreciationLetterModal from "../components/AppreciationLetterModal";
+import VoiceAssistant from "../components/VoiceAssistant";
 import "../styles/Overview.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -81,6 +84,9 @@ import voltdriveImg from "../assets/ev.png";
 import veritasImg from "../assets/fake.jpg";
 import datavalleyImg from "../assets/datascience coruse compltetion.jpeg";
 import pbrTalkPhoto from "../assets/pbr-vits-ai-talk.jpg";
+import pbrWorkshopSessionImg from "../assets/pbr-vits-workshop-session.webp";
+import pbrWorkshopHallImg from "../assets/pbr-vits-workshop-hall.webp";
+import pbrWorkshopLetterImg from "../assets/pbr-vits-workshop-letter.webp";
 import paceImg from "../assets/pace.jpg";
 import dvAssessmentImg from "../assets/datavalley-assessment-platform.png";
 import agrivisionImg from "../assets/agrivision.png";
@@ -278,12 +284,12 @@ const INNOVATION_SHOWCASE = [
   {
     id: "03",
     name: "DV Labs Assessment",
-    category: "ENTERPRISE EVALUATION",
-    headline: "40 questions. Zero data loss.",
-    desc: "Synchronized candidate evaluation engine with server-side timer authority, delta auto-sync, and deterministic scoring.",
-    stack: ["Next.js", "React 19", "TypeScript", "MongoDB Atlas", "JWT"],
-    problem: "Timed browser assessments suffer from network drops, timer drift, and client-side score tampering.",
-    solution: "Architected background /api/assessment/sync checkpoints backed by HTTP-only JWT binding and strict server grading.",
+    category: "PROCTORED EVALUATION",
+    headline: "600+ questions. Zero data loss.",
+    desc: "Proctored evaluation engine across six tracks with on-device vision and audio integrity sentinels, server-allocated timers, delta auto-sync, and scoring that never leaves the server.",
+    stack: ["Next.js", "React 19", "TypeScript", "MongoDB Atlas", "MediaPipe", "JWT"],
+    problem: "Timed browser assessments suffer from network drops, timer drift, client-side score tampering, and integrity that cannot be proven.",
+    solution: "Built background delta-sync checkpoints behind session-bound auth, strict server grading, and MediaPipe vision/audio sentinels where only the server issues warnings and strikes.",
     img: dvAssessmentImg,
     url: "/work/data-valley-assessment-platform",
     live: "https://dv-assesments.vercel.app/",
@@ -343,7 +349,7 @@ const TRAJECTORY_MILESTONES = [
     location: "Vijayawada, AP",
     type: "Production & Education",
     featured: true,
-    desc: "Architecting web application features, AI viva workflows, and milestone state models for DV Labs while delivering hands-on training in Python, Data Science, Machine Learning, and Generative AI."
+    desc: "Owning the proctoring, assessment, AI viva, certificate and Project Hub systems inside DV Labs \u2014 from MediaPipe integrity sentinels to server-authoritative scoring and production hardening \u2014 while delivering hands-on training in Python, Data Science, Machine Learning, and Generative AI."
   },
   {
     period: "JAN – APR 2025",
@@ -407,11 +413,77 @@ const TRAJECTORY_MILESTONES = [
   }
 ];
 
+// ─── Section 07: Letter artifacts referenced by the education theater ─────────
+const EDU_LETTERS = {
+  pbrWorkshop: {
+    imgSrc: "/images/experience/pbr-vits-workshop-letter.webp",
+    downloadSrc: "/images/experience/pbr-vits-workshop-letter.webp",
+    title: "PBR VITS Workshop Appreciation Letter",
+    meta: "IQAC \u00b7 December 24, 2026",
+    alt: "Official Letter of Appreciation issued by the Internal Quality Assurance Cell, PBR VITS Kavali, recognising Mr. Bhagavan G as resource person for the three-day workshop on Prompt Engineering and Generative AI Tools",
+  },
+  pbrTalk: {
+    imgSrc: "/images/experience/pbr-vits-appreciation-letter.png",
+    downloadSrc: "/images/experience/pbr-vits-appreciation-letter.jpg",
+    title: "PBR VITS Appreciation Letter",
+    meta: "IQAC \u00b7 October 10, 2026",
+    alt: "Official Letter of Appreciation issued by the Internal Quality Assurance Cell, PBR VITS Kavali, for the AI Innovation and Startup Opportunities technical talk",
+  },
+};
+
+// ─── Section 07: Latest documented field record ───────────────────────────────
+const LATEST_FIELD_RECORD = {
+  kicker: "LATEST FIELD RECORD \u00b7 DECEMBER 2026",
+  title: "Prompt Engineering & Generative AI Tools",
+  institution: "P.B.R. Visvodaya Institute of Technology & Science (Autonomous), Kavali",
+  department: "Department of Artificial Intelligence & Machine Learning",
+  summary:
+    "Three days as invited Resource Person \u2014 a full hall of engineering students and faculty taken from prompt fundamentals through structured prompting patterns to production generative AI tooling.",
+  stats: [
+    { icon: CalendarDays, value: "3 Days", label: "22\u201324 Dec 2026" },
+    { icon: GraduationCap, value: "Students & Faculty", label: "AI&ML Department" },
+    { icon: Award, value: "IQAC Letter", label: "Official appreciation" },
+  ],
+  shots: [
+    {
+      src: pbrWorkshopSessionImg,
+      alt: "Bhagavan delivering the Prompt Engineering and Generative AI Tools workshop at PBR VITS, Kavali on 22 December 2026",
+      caption: "Day one \u00b7 Kavali",
+    },
+    {
+      src: pbrWorkshopHallImg,
+      alt: "Full lecture hall of students and faculty at the three-day Generative AI workshop, PBR VITS Kavali",
+      caption: "Full hall",
+    },
+    {
+      src: pbrWorkshopLetterImg,
+      alt: "IQAC Letter of Appreciation from PBR VITS Kavali dated 24 December 2026",
+      caption: "IQAC letter",
+    },
+  ],
+};
+
 // ─── Section 07: Authentic Documentary Education Stages ───────────────────────
 const EDUCATION_STAGES = [
   {
+    id: "pbr-vits-workshop",
+    tab: "01 \u00b7 PBR VITS Workshop",
+    badge: "3-DAY WORKSHOP \u00b7 22\u201324 DECEMBER 2026",
+    location: "PBR VITS (Autonomous), Kavali",
+    headline: "Prompt Engineering & Generative AI Tools",
+    audience: "Engineering Students & Faculty \u00b7 Dept. of AI&ML",
+    img: pbrWorkshopSessionImg,
+    imgAlt: "Bhagavan delivering the three-day Prompt Engineering and Generative AI Tools workshop to a full hall at PBR VITS, Kavali",
+    summary:
+      "Invited as Resource Person by the Department of Artificial Intelligence & Machine Learning for a three-day workshop covering prompt foundations, structured prompting patterns, output contracts, and hands-on generative AI tooling.",
+    takeaways: ["Prompt Foundations", "Structured Output Contracts", "GenAI Tooling & APIs"],
+    hasLetter: true,
+    letterKey: "pbrWorkshop",
+    route: "/experience#genai-workshop"
+  },
+  {
     id: "pbr-vits",
-    tab: "01 · PBR VITS Talk",
+    tab: "02 · PBR VITS Talk",
     badge: "TECHNICAL TALK · OCTOBER 10, 2026",
     location: "PBR VITS (Autonomous), Kavali",
     headline: "AI Innovation & Startup Opportunities",
@@ -422,11 +494,12 @@ const EDUCATION_STAGES = [
       "Invited by the Internal Quality Assurance Cell (IQAC) of PBR Visvodaya Institute of Technology & Science to demystify production AI architectures, agentic workflows, and startup viability for final-year AIML engineers.",
     takeaways: ["Production AI APIs", "Agentic Systems", "Startup Problem Discovery"],
     hasLetter: true,
+    letterKey: "pbrTalk",
     route: "/experience#pbr-vits"
   },
   {
     id: "pace",
-    tab: "02 · PACE Workshop",
+    tab: "03 · PACE Workshop",
     badge: "ONE-WEEK HANDS-ON WORKSHOP",
     location: "PACE Institute of Technology & Sciences, Ongole",
     headline: "Generative AI & Prompt Engineering",
@@ -441,7 +514,7 @@ const EDUCATION_STAGES = [
   },
   {
     id: "datavalley",
-    tab: "03 · Data Valley Cohorts",
+    tab: "04 · Data Valley Cohorts",
     badge: "ONGOING TECHNICAL INSTRUCTION",
     location: "Data Valley Training, Placements & IT Solutions",
     headline: "Python, Data Science & Applied AI",
@@ -459,7 +532,7 @@ const EDUCATION_STAGES = [
 // ─── Section 03: Flagship Interactive Architecture Pillars ────────────────────
 export default function Overview() {
   const navigate = useNavigate();
-  const [isLetterModalOpen, setIsLetterModalOpen] = useState(false);
+  const [activeLetterKey, setActiveLetterKey] = useState(null);
 
   // Section 02 & 03: Hero Spotlight + Flagship Interactive Pillars
   const [mobChapterIdx, setMobChapterIdx] = useState(0);
@@ -1197,6 +1270,72 @@ export default function Overview() {
               </div>
             </div>
 
+            {/* Latest Documented Field Record \u2014 Featured Band */}
+            <Reveal y={20} duration={0.9} delay={0.06}>
+              <article className="es-latest-record">
+                <div className="es-latest-copy">
+                  <span className="es-latest-kicker">
+                    <span className="es-latest-dot" aria-hidden="true" />
+                    {LATEST_FIELD_RECORD.kicker}
+                  </span>
+                  <h3 className="es-latest-title">{LATEST_FIELD_RECORD.title}</h3>
+                  <p className="es-latest-org">{LATEST_FIELD_RECORD.institution}</p>
+                  <p className="es-latest-dept">{LATEST_FIELD_RECORD.department}</p>
+                  <p className="es-latest-summary">{LATEST_FIELD_RECORD.summary}</p>
+
+                  <div className="es-latest-stats">
+                    {LATEST_FIELD_RECORD.stats.map((st) => {
+                      const StatIcon = st.icon;
+                      return (
+                        <div key={st.label} className="es-latest-stat">
+                          <span className="es-latest-stat-icon">
+                            <StatIcon size={15} strokeWidth={2} aria-hidden="true" />
+                          </span>
+                          <span className="es-latest-stat-val">{st.value}</span>
+                          <span className="es-latest-stat-lbl">{st.label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="es-latest-actions">
+                    <MagneticLink strength={0.2}>
+                      <button
+                        type="button"
+                        className="es-hero-btn-primary apple-pressable"
+                        onClick={() => setActiveLetterKey("pbrWorkshop")}
+                      >
+                        <FileText size={15} />
+                        <span>View IQAC Appreciation Letter</span>
+                      </button>
+                    </MagneticLink>
+                    <MagneticLink strength={0.2}>
+                      <button
+                        type="button"
+                        className="es-hero-btn-secondary apple-pressable"
+                        onClick={() => navigate("/experience#genai-workshop")}
+                      >
+                        <span>Full workshop record</span>
+                        <ArrowRight size={15} />
+                      </button>
+                    </MagneticLink>
+                  </div>
+                </div>
+
+                <div className="es-latest-shots">
+                  {LATEST_FIELD_RECORD.shots.map((shot, idx) => (
+                    <figure
+                      key={shot.caption}
+                      className={`es-latest-shot ${idx === 0 ? "is-lead" : ""} ${idx === 2 ? "is-doc" : ""}`}
+                    >
+                      <img src={shot.src} alt={shot.alt} loading="lazy" decoding="async" />
+                      <figcaption>{shot.caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </article>
+            </Reveal>
+
             {/* Interactive Documentary Split Stage */}
             <AnimatePresence mode="wait">
               <Motion.div
@@ -1246,7 +1385,7 @@ export default function Overview() {
                         <button
                           type="button"
                           className="es-hero-btn-primary apple-pressable"
-                          onClick={() => setIsLetterModalOpen(true)}
+                          onClick={() => setActiveLetterKey(activeEdu.letterKey || "pbrTalk")}
                         >
                           <FileText size={15} />
                           <span>View IQAC Appreciation Letter</span>
@@ -1554,9 +1693,13 @@ export default function Overview() {
         </AnimatePresence>
 
         {/* Live Document Viewer for PBR VITS Appreciation Letter */}
+        {/* Floating voice assistant — home page only */}
+        <VoiceAssistant />
+
         <AppreciationLetterModal
-          isOpen={isLetterModalOpen}
-          onClose={() => setIsLetterModalOpen(false)}
+          isOpen={Boolean(activeLetterKey)}
+          onClose={() => setActiveLetterKey(null)}
+          {...(activeLetterKey ? EDU_LETTERS[activeLetterKey] : EDU_LETTERS.pbrTalk)}
         />
 
       </div>

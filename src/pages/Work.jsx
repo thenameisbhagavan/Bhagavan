@@ -11,6 +11,10 @@ import {
   ShieldCheck,
   Layers,
   ChevronRight,
+  CalendarDays,
+  Users,
+  Award,
+  FileText,
 } from "lucide-react";
 import SEO from "../components/SEO";
 import BrandSignature from "../components/BrandSignature";
@@ -28,6 +32,9 @@ import dvLabsHeroImg from "../assets/dvlabs-hero.jpg";
 import dheergayushHeroImg from "../assets/dheergayush-hero.jpg";
 import atsResumeImg from "../assets/resume.jpg";
 import chatProxyImg from "../assets/chat.jpeg";
+import workshopSessionImg from "../assets/pbr-vits-workshop-session.webp";
+import workshopHallImg from "../assets/pbr-vits-workshop-hall.webp";
+import workshopLetterImg from "../assets/pbr-vits-workshop-letter.webp";
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -61,23 +68,37 @@ const HERO_PREVIEWS = [
 const DV_LABS_LAYERS = [
   {
     num: "01",
-    title: "Six-Stage Bilingual Video Tracks",
-    desc: "Coordinates Telugu narration and AI avatar interactions guiding students from problem framing through architecture and viva defense.",
-    telemetry: "Bilingual · 6-stage workflow",
+    title: "Proctoring & Integrity Engine",
+    desc: "On-device MediaPipe vision and audio sentinels: full-screen lock, multi-face and gaze monitoring, head-pitch baselines, and speech flagged only when it correlates with lip movement \u2014 never loudness.",
+    telemetry: "MediaPipe Vision + Audio \u00b7 Server-authoritative strikes",
     img: dvLabsHeroImg,
   },
   {
     num: "02",
-    title: "Milestone-Locked Sprint Execution",
-    desc: "Stage-gated checkpoints require passing automated verification baselines before unlocking subsequent implementation phases.",
-    telemetry: "Next.js 15 · TypeScript · MongoDB Atlas",
-    img: dvLabsHeroImg,
+    title: "Assessment & Evaluation Platform",
+    desc: "Randomized banks across six tracks, synchronized server-allocated timers, continuous delta answer sync, tamper-resistant attempt deduplication, and scoring that never leaves the server.",
+    telemetry: "600+ questions \u00b7 6 tracks \u00b7 Server-side scoring",
+    img: dvAssessmentImg,
   },
   {
     num: "03",
-    title: "600-Question Assessment & Viva Canvas",
-    desc: "Integrated vision-based proctoring, delta answer sync, faculty dashboards, automated certificates, and AI Viva Voce defense.",
-    telemetry: "Proctored · Server-side scoring",
+    title: "AI Viva & Verified Certificates",
+    desc: "Ten project-specific questions generated at project start and graded against stored model answers, plus QR-verifiable certificates with a public verification API and an offline render fallback.",
+    telemetry: "GPT-4o-mini viva \u00b7 QR-verifiable certificates",
+    img: dvLabsHeroImg,
+  },
+  {
+    num: "04",
+    title: "Project Hub \u2014 Six Gated Stages",
+    desc: "Problem framing through base-paper parsing, abstract, novelty, architecture and the review & viva studio \u2014 stage-gated, with a one-click Originality & Authorship report.",
+    telemetry: "6 stages \u00b7 Bilingual video tracks",
+    img: dvLabsHeroImg,
+  },
+  {
+    num: "05",
+    title: "Hardening & Performance",
+    desc: "Session and ownership checks across APIs, rate-limited login, a 122-check offline security suite, and first-load JavaScript cut from 666 KB to 82 KB through code-splitting.",
+    telemetry: "122 security checks \u00b7 666\u219282 KB first load",
     img: dvAssessmentImg,
   },
 ];
@@ -255,6 +276,63 @@ const LESSONS = [
     desc: "Backend complexity should never leak into the interface. Fluid motion, clean framing, and immediate feedback turn heavy architectures into software people enjoy using.",
   },
 ];
+
+/* Knowledge transfer \u2014 three-day resource-person workshop, PBR VITS Kavali */
+const KNOWLEDGE_TRANSFER = {
+  title: "Prompt Engineering & Generative AI Tools",
+  institution: "P.B.R. Visvodaya Institute of Technology & Science (Autonomous)",
+  department: "Department of Artificial Intelligence & Machine Learning",
+  location: "Kavali, Andhra Pradesh",
+  dates: "22 \u2013 24 December 2026",
+  role: "Resource Person",
+  desc:
+    "The same architectures that ship as products get taught in lecture halls. Across three days at PBR VITS, Kavali, a full hall of engineering students and faculty moved from prompt fundamentals to structured prompting patterns and production generative AI tooling \u2014 recognised with an official IQAC Letter of Appreciation.",
+  stats: [
+    { icon: CalendarDays, value: "3 Days", label: "22\u201324 Dec 2026" },
+    { icon: Users, value: "Students & Faculty", label: "AI&ML Department" },
+    { icon: Award, value: "IQAC Letter", label: "Official appreciation" },
+  ],
+  modules: [
+    {
+      num: "01",
+      tone: "blue",
+      title: "Prompt foundations",
+      desc: "Tokens, context windows, system framing \u2014 why a precise instruction outperforms a longer one.",
+    },
+    {
+      num: "02",
+      tone: "purple",
+      title: "Structured patterns",
+      desc: "Few-shot conditioning, decomposition, output contracts, and disciplined edge-case control.",
+    },
+    {
+      num: "03",
+      tone: "green",
+      title: "GenAI tooling",
+      desc: "LLM APIs, assisted coding, document workflows, and prompts assembled into repeatable pipelines.",
+    },
+  ],
+  media: [
+    {
+      src: workshopSessionImg,
+      alt: "Bhagavan delivering the Prompt Engineering and Generative AI Tools workshop at PBR VITS, Kavali",
+      caption: "Day one \u00b7 Kavali, 22 Dec 2026",
+      wide: true,
+    },
+    {
+      src: workshopHallImg,
+      alt: "Full lecture hall of students and faculty at the three-day Generative AI workshop, PBR VITS Kavali",
+      caption: "Full hall \u00b7 students & faculty",
+      wide: false,
+    },
+    {
+      src: workshopLetterImg,
+      alt: "IQAC Letter of Appreciation from PBR VITS Kavali dated 24 December 2026",
+      caption: "IQAC letter \u00b7 24 Dec 2026",
+      wide: false,
+    },
+  ],
+};
 
 export default function Work() {
   const navigate = useNavigate();
@@ -435,7 +513,7 @@ export default function Work() {
                     <h3 className="wk-flagship-title">DV Labs.</h3>
                     <p className="wk-flagship-quote">Where vision meets execution.</p>
                     <p className="wk-flagship-desc">
-                      AI-guided capstone-to-career engineering platform with bilingual video tracks, milestone-locked sprints, 600-question proctored assessments, and automated AI viva defense.
+                      AI-guided capstone-to-career platform. I own the proctoring engine, the assessment and evaluation platform across six tracks, the AI viva graded against stored model answers, QR-verifiable certificates, the six-stage Project Hub, and the production hardening behind them.
                     </p>
 
                     <div className="wk-layer-list" role="tablist" aria-label="DV Labs Capabilities">
@@ -911,6 +989,104 @@ export default function Work() {
                   })}
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ═════════ 5.5 · KNOWLEDGE TRANSFER (FIELD DELIVERY) ═════════ */}
+        <section id="knowledge-transfer" className="ap-section ap-section-pearl" data-nav-theme="light">
+          <div className="ap-bounds">
+            <Motion.div
+              className="ap-section-head-split"
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.8, ease: EASE }}
+            >
+              <div>
+                <p className="ap-kicker">
+                  <span className="ap-live" aria-hidden="true" /> Knowledge transfer
+                </p>
+                <h2 className="ap-h2">
+                  The work also ships
+                  <span className="ap-gradient"> in lecture halls.</span>
+                </h2>
+              </div>
+              <p className="ap-section-sub wk-kt-sub">
+                {KNOWLEDGE_TRANSFER.role} · {KNOWLEDGE_TRANSFER.dates}
+                <br />
+                {KNOWLEDGE_TRANSFER.department}, {KNOWLEDGE_TRANSFER.location}.
+              </p>
+            </Motion.div>
+
+            <Motion.div
+              className="wk-kt-grid"
+              initial={{ opacity: 0, y: 26 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.9, ease: EASE, delay: 0.05 }}
+            >
+              <div className="wk-kt-copy">
+                <span className="ap-chip ap-chip-outline">{KNOWLEDGE_TRANSFER.role}</span>
+                <h3 className="wk-kt-title">{KNOWLEDGE_TRANSFER.title}</h3>
+                <p className="wk-kt-org">{KNOWLEDGE_TRANSFER.institution}</p>
+                <p className="wk-kt-desc">{KNOWLEDGE_TRANSFER.desc}</p>
+
+                <div className="wk-kt-stats">
+                  {KNOWLEDGE_TRANSFER.stats.map((st) => {
+                    const StatIcon = st.icon;
+                    return (
+                      <div key={st.label} className="wk-kt-stat">
+                        <span className="wk-kt-stat-icon">
+                          <StatIcon size={16} strokeWidth={2} aria-hidden="true" />
+                        </span>
+                        <span className="wk-kt-stat-val">{st.value}</span>
+                        <span className="wk-kt-stat-lbl">{st.label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="ap-ctas" style={{ marginTop: 26 }}>
+                  <Link to="/experience#genai-workshop" className="ap-btn ap-btn-primary">
+                    <FileText size={15} /> See the full record
+                  </Link>
+                  <Link to="/experience#field-theater" className="ap-text-link">
+                    All campus engagements <ChevronRight size={16} strokeWidth={2.2} />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="wk-kt-media">
+                {KNOWLEDGE_TRANSFER.media.map((mItem) => (
+                  <figure
+                    key={mItem.caption}
+                    className={`wk-kt-shot ${mItem.wide ? "is-wide" : ""} ${
+                      mItem.src === workshopLetterImg ? "is-doc" : ""
+                    }`}
+                  >
+                    <img src={mItem.src} alt={mItem.alt} loading="lazy" decoding="async" />
+                    <figcaption>{mItem.caption}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </Motion.div>
+
+            <div className="wk-kt-modules">
+              {KNOWLEDGE_TRANSFER.modules.map((mod, idx) => (
+                <Motion.article
+                  key={mod.num}
+                  className={`ap-bento-card ap-bento-card-white tone-${mod.tone}`}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.7, ease: EASE, delay: 0.05 * idx }}
+                >
+                  <span className="wk-kt-mod-num">{mod.num}</span>
+                  <h4 className="ap-card-title">{mod.title}</h4>
+                  <p className="ap-card-desc">{mod.desc}</p>
+                </Motion.article>
+              ))}
             </div>
           </div>
         </section>

@@ -6,17 +6,41 @@
 
 :root {
   --gn-h: 44px;
-  --gn-bg: rgba(250, 250, 252, 0.8);
-  --gn-bg-solid: #fafafc;
+  /* LIGHT SCHEME (default) — apple.com's light global bar.
+     The pages here are #fbfbfd, so a pure-white bar has nothing to sit
+     against; the tint sits a touch below the page, and the lower edge fades
+     out instead of ending on a drawn line. */
+  --gn-bg: rgba(244, 244, 247, 0.82);
+  --gn-bg-solid: #f5f5f7;
+  --gn-shadow: rgba(0, 0, 0, 0.26);
+  --gn-fade: rgba(244, 244, 247, 0.5);
   --gn-ink: #1d1d1f;
   --gn-ink-hover: #000000;
   --gn-ink-strong: #1d1d1f;
   --gn-ink-sub: #333336;
   --gn-ink-muted: #6e6e73;
-  --gn-curtain: rgba(232, 232, 237, 0.4);
+  --gn-curtain: rgba(0, 0, 0, 0.3);
   --gn-ease: cubic-bezier(0.4, 0, 0.6, 1);
   --gn-font: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", "Segoe UI", sans-serif;
   --gn-font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", "Segoe UI", sans-serif;
+}
+
+/* DARK SCHEME — apple.com's near-black bar.
+   rgba(22,22,23,0.8) composites to rgb(69,69,69) over white, the exact tone
+   apple.com renders. Follows the browser/OS setting, not the page section. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --gn-bg: rgba(22, 22, 23, 0.8);
+    --gn-bg-solid: #161617;
+    --gn-shadow: rgba(0, 0, 0, 0.55);
+    --gn-fade: rgba(22, 22, 23, 0.4);
+    --gn-ink: #f5f5f7;
+    --gn-ink-hover: #ffffff;
+    --gn-ink-strong: #f5f5f7;
+    --gn-ink-sub: #e8e8ed;
+    --gn-ink-muted: #86868b;
+    --gn-curtain: rgba(0, 0, 0, 0.48);
+  }
 }
 
 @media (max-width: 833px) {
@@ -36,9 +60,39 @@
   -webkit-font-smoothing: antialiased;
   color: var(--gn-ink);
   background: var(--gn-bg);
+  /* An inset 1px hairline reads as a seam where the bar meets the page.
+     An ambient lift plus the fade below blends the edge instead. */
+  box-shadow: 0 1px 16px -10px var(--gn-shadow);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
-  transition: background-color 0.32s var(--gn-ease), color 0.32s var(--gn-ease);
+  transition: background-color 0.32s var(--gn-ease), color 0.32s var(--gn-ease),
+    box-shadow 0.32s var(--gn-ease);
+}
+
+/* The bar's lower edge dissolves over a few pixels so the translucent fill
+   melts into the content rather than stopping on a line. */
+.gn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 7px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--gn-fade), transparent);
+}
+
+/* while a drawer is open the bar is solid, so the fade would band against it */
+.gn.gn-flyout-open::after,
+.gn.gn-menu-open::after {
+  opacity: 0;
+}
+
+/* no backdrop-filter support → keep the grey readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gn {
+    background: var(--gn-bg-solid);
+  }
 }
 
 /* while a flyout or the phone menu is open the bar turns solid */
@@ -47,20 +101,21 @@
   background: var(--gn-bg-solid);
 }
 
-.gn.gn-dark {
-  --gn-bg: rgba(22, 22, 23, 0.8);
-  --gn-bg-solid: #161617;
-  --gn-ink: #f5f5f7;
-  --gn-ink-hover: #ffffff;
-  --gn-ink-strong: #e8e8ed;
-  --gn-ink-sub: #e8e8ed;
-  --gn-ink-muted: #86868b;
-}
+/* The browser's colour scheme is the single authority for the bar's palette.
+   The nav still adds .gn-dark as dark page sections scroll past, but it no
+   longer repaints the bar — otherwise the bar would flip theme mid-scroll and
+   contradict the scheme. Intentionally left without declarations. */
 
+/* Apple caps its bar at 1024px because apple.com's content is 1024px wide.
+   This site's is not: the home hero runs to 1280px, so a 1024px bar left the
+   wordmark ~150px inside the hero's left edge on a wide screen. Matching the
+   hero's width and gutter lines the wordmark up with the content beneath it.
+   (The inner pages use .ap-bounds at 1080px, so the bar sits slightly wider
+   than those — one bar cannot match four different container widths.) */
 .gn-content {
-  max-width: 1024px;
+  max-width: var(--gn-max, 1280px);
   margin: 0 auto;
-  padding: 0 22px;
+  padding: 0 28px;
   height: var(--gn-h);
 }
 
@@ -101,11 +156,7 @@
 }
 .gn-link:hover,
 .gn-link.is-open {
-  color: #0066cc;
-}
-.gn.gn-dark .gn-link:hover,
-.gn.gn-dark .gn-link.is-open {
-  color: #2997ff;
+  color: var(--gn-ink-hover);
 }
 /* current page: subtle underline marker */
 .gn-item-menu .gn-link {
@@ -128,10 +179,26 @@
   border-radius: 8px;
 }
 
+.gn-logo {
+  padding-right: 14px;
+}
+
+/* Brand wordmark — optically sized against the 44px nav bar */
 .gn-logo img {
   display: block;
-  height: 17px;
+  height: 18px;
   width: auto;
+  transform: translateY(-0.5px);
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gn-logo:hover img {
+  opacity: 0.82;
+  transform: translateY(-0.5px) scale(1.02);
+}
+
+.gn-logo:active img {
+  transform: translateY(-0.5px) scale(0.985);
 }
 
 .gn-icon-btn {
@@ -253,7 +320,10 @@
     display: none;
   }
   .gn-logo img {
-    height: 19px;
+    height: 17px;
+  }
+  .gn-logo {
+    padding-right: 8px;
   }
   .gn-icon-btn {
     padding: 0 11px;
@@ -424,5 +494,65 @@
   .gn-link,
   .gn-toggle-bar {
     transition: none;
+  }
+}
+
+
+/* Compact phones — keep the wordmark legible without crowding the actions */
+@media (max-width: 420px) {
+  .gn-logo img {
+    height: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-logo img,
+  .gn-logo:hover img,
+  .gn-logo:active img {
+    transition: none;
+    transform: translateY(-0.5px);
+  }
+}
+
+
+/* ── Résumé icon (illustrated mark) ─────────────────────────────────────── */
+.gn-resume {
+  padding: 0 7px;
+}
+
+.gn-resume-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
+  transition: transform 0.4s var(--gn-ease), opacity 0.4s var(--gn-ease);
+}
+
+.gn-resume:hover .gn-resume-icon {
+  transform: scale(1.09);
+}
+
+.gn-resume:active .gn-resume-icon {
+  transform: scale(0.96);
+}
+
+/* the mark is full-colour, so it needs a touch of lift on the dark bar */
+.gn.gn-dark .gn-resume-icon {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.4));
+}
+
+@media (max-width: 833px) {
+  .gn-resume-icon {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-resume-icon,
+  .gn-resume:hover .gn-resume-icon,
+  .gn-resume:active .gn-resume-icon {
+    transition: none;
+    transform: none;
   }
 }

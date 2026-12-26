@@ -11,6 +11,7 @@ import React, { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { m as Motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
+import useIsMobile from "../../hooks/useIsMobile";
 import profileHeroImg from "../../assets/profile-hero.jpg";
 import "../../styles/AppleHero.css";
 
@@ -33,11 +34,16 @@ export default function AppleHero() {
   const sectionRef = useRef(null);
   const reduce = useReducedMotion();
 
+  // Below 900px the hero stacks, so the opposing parallax offsets would drive
+  // the copy down into the portrait. Keep the layout static there.
+  const isStacked = useIsMobile(900);
+  const still = reduce || isStacked;
+
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
-  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.08]);
-  const portraitY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -40]);
-  const copyY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 90]);
-  const copyOpacity = useTransform(scrollYProgress, [0, 0.55], [1, reduce ? 1 : 0]);
+  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, still ? 1 : 1.08]);
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : -40]);
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 90]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.55], [1, still ? 1 : 0]);
 
   return (
     <section

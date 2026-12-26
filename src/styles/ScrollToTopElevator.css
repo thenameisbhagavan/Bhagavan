@@ -26,6 +26,20 @@
   }
 }
 
+/* The voice orb claims the bottom-right corner on the pages where it renders,
+   so the elevator stacks directly above it and shares its centre line (the
+   orb is 66px wide, this medallion 44px). Elsewhere the rules above stand. */
+.has-voice-orb .apple-scroll-elevator {
+  bottom: calc(var(--va-inset, 24px) + var(--va-dock-h, 90px) + var(--va-gap, 14px));
+  right: calc(var(--va-inset, 24px) + ((var(--va-size, 66px) - 44px) / 2));
+}
+
+@media (max-width: 767px) {
+  .has-voice-orb .apple-scroll-elevator {
+    right: calc(var(--va-inset, 14px) + ((var(--va-size, 60px) - 40px) / 2));
+  }
+}
+
 /* Flush 44px Liquid-Glass Medallion */
 .scroll-elevator-medallion {
   position: relative;

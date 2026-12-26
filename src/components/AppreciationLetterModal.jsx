@@ -8,7 +8,8 @@ export default function AppreciationLetterModal({
   imgSrc = "/images/experience/pbr-vits-appreciation-letter.png",
   downloadSrc = "/images/experience/pbr-vits-appreciation-letter.jpg",
   title = "PBR VITS Appreciation Letter",
-  meta = "IQAC · October 10, 2026"
+  meta = "IQAC · October 10, 2026",
+  alt = "Official Letter of Appreciation issued by Internal Quality Assurance Cell, PBR VITS Kavali to Mr. G. Siva Satya Sai Bhagavan for AI Innovation and Startup Opportunities technical talk"
 }) {
   const [zoomLevel, setZoomLevel] = useState(1);
 
@@ -152,7 +153,7 @@ export default function AppreciationLetterModal({
         >
           <img 
             src={imgSrc} 
-            alt="Official Letter of Appreciation issued by Internal Quality Assurance Cell, PBR VITS Kavali to Mr. G. Siva Satya Sai Bhagavan for AI Innovation and Startup Opportunities technical talk" 
+            alt={alt} 
             className="dvm-document-img" 
             loading="eager"
             decoding="async"

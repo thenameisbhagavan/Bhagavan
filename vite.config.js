@@ -1,9 +1,39 @@
 // vite.config.js — 144Hz Performance-Optimized Build
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 
-export default defineConfig({
-  plugins: [react()],
+/**
+ * Vite's dev server does not run Vercel's /api functions, so the assistant
+ * endpoint is mounted here as middleware using the same handler that ships to
+ * production. The key is read from .env.local (gitignored) and only ever
+ * exists in the node process — it is never injected into the client bundle.
+ */
+function assistantDevApi(env) {
+  return {
+    name: "assistant-dev-api",
+    apply: "serve",
+    configureServer(server) {
+      if (env.OPENAI_API_KEY) process.env.OPENAI_API_KEY = env.OPENAI_API_KEY;
+      for (const route of ["assistant", "transcribe", "speak"]) {
+        server.middlewares.use(`/api/${route}`, async (req, res) => {
+          try {
+            const mod = await server.ssrLoadModule(`/api/${route}.js`);
+            await mod.default(req, res);
+          } catch (err) {
+            server.config.logger.error(`[${route}] ${err?.message || err}`);
+            if (!res.headersSent) res.statusCode = 500;
+            res.end(JSON.stringify({ error: "Assistant failed to start." }));
+          }
+        });
+      }
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  return {
+  plugins: [react(), assistantDevApi(env)],
   assetsInclude: ['**/*.pdf'],
 
   build: {
@@ -53,4 +83,5 @@ export default defineConfig({
       'framer-motion'
     ],
   },
+  };
 });

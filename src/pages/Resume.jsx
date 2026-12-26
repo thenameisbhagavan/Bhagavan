@@ -59,8 +59,11 @@ const PROJECTS = [
     domain: "labs.datavalley.ai",
     stack: ["Next.js", "React", "TypeScript", "MongoDB Atlas", "Scout AI", "AI APIs"],
     bullets: [
-      "Engineered six-stage bilingual video masterclasses with Telugu narration and AI avatar interactions, guiding students from problem definition to implementation and viva defense.",
-      "Developed a 600-question assessment system, vision-based proctoring, answer persistence, automated certificates, faculty dashboards, AI Viva Voce evaluation and originality reports; contributed to auth, security, reliability, cloud storage and CI/CD.",
+      "Built the proctoring and integrity engine: on-device MediaPipe vision and audio sentinels, head-pitch and gaze baselines, speech flagged only when correlated with lip movement, and a server-authoritative warning and strike policy with a live integrity timeline.",
+      "Built the assessment platform \u2014 600+ questions randomized across six tracks, server-allocated timers, continuous delta answer sync, tamper-resistant attempt deduplication and server-only scoring \u2014 plus QR-verifiable certificates with a public verification API and an offline render fallback.",
+      "Built the AI viva system: ten project-specific questions generated per project and graded individually against stored model answers, with a speech-synthesis watchdog and instant speech-to-text defense flow.",
+      "Engineered the six-stage Project Hub and publications module, including bilingual video tracks, stage gating, base-paper parsing and a one-click Originality & Authorship report.",
+      "Hardened production with session and ownership checks across APIs, rate-limited login, strict environment separation and a 122-check offline security suite; cut Project Hub first-load JavaScript from 666 KB to 82 KB.",
     ],
   },
   {

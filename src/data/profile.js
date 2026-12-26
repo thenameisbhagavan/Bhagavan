@@ -216,58 +216,217 @@ export const CANONICAL_PROFILE = {
     ]
   },
 
+  // Canonical Record: PBR VITS 3-Day Workshop — Prompt Engineering & Generative AI Tools
+  pbrVitsGenAIWorkshop: {
+    id: "pbr-vits-genai-workshop",
+    title: "Prompt Engineering & Generative AI Tools",
+    eyebrow: "3-DAY WORKSHOP · PBR VITS, KAVALI",
+    badge: "Three-Day Resource Person Workshop",
+    institution: "Parvathareddy Babul Reddy Visvodaya Institute of Technology & Science (Autonomous)",
+    institutionShort: "PBR VITS, Kavali",
+    accreditation: "Affiliated to JNTUA · Approved by AICTE · Accredited by NAAC",
+    location: "Kavali, S.P.S.R. Nellore Dist., Andhra Pradesh",
+    department: "Department of Artificial Intelligence & Machine Learning (AI&ML)",
+    organiser: "Department of AI&ML, in coordination with the Internal Quality Assurance Cell (IQAC)",
+    audience: "Undergraduate engineering students and faculty",
+    role: "Resource Person",
+    speakerTitle: "Data Scientist and Mentor, Datavalley, Vijayawada",
+    dateRange: "22 – 24 December 2026",
+    startIsoDate: "2026-12-22",
+    endIsoDate: "2026-12-24",
+    durationDays: 3,
+    letterIsoDate: "2026-12-24",
+    issuingBody: "Internal Quality Assurance Cell (IQAC)",
+    signatories: ["IQAC Coordinator", "IQAC Director"],
+    sessionPhotoUrl: "/images/experience/pbr-vits-workshop-session.webp",
+    hallPhotoUrl: "/images/experience/pbr-vits-workshop-hall.webp",
+    letterUrl: "/images/experience/pbr-vits-workshop-letter.webp",
+    summary: "Served as Resource Person for a three-day workshop on Prompt Engineering & Generative AI Tools at PBR VITS, Kavali, organised by the Department of Artificial Intelligence & Machine Learning from 22 to 24 December 2026.",
+    context: "Three consecutive days of hands-on instruction taking students and faculty from prompt fundamentals through structured prompting patterns, production generative AI tooling, and applied build exercises.",
+    appreciationSummary: "The Internal Quality Assurance Cell issued an official Letter of Appreciation on 24 December 2026, signed by the IQAC Coordinator and IQAC Director, noting that the sessions were highly informative and enriched the knowledge of students and faculty.",
+    metrics: [
+      { label: "Duration", value: "3 Days" },
+      { label: "Role", value: "Resource Person" },
+      { label: "Recognition", value: "IQAC Letter" }
+    ],
+    curriculum: [
+      {
+        num: "01",
+        day: "Day 01",
+        title: "PROMPT ENGINEERING FOUNDATIONS",
+        desc: "How large language models read instructions — tokens, context windows, system framing, and why precise prompts outperform longer ones."
+      },
+      {
+        num: "02",
+        day: "Day 02",
+        title: "STRUCTURED PROMPTING PATTERNS",
+        desc: "Role conditioning, few-shot exemplars, chain-of-thought decomposition, structured output contracts, and mitigating hallucination and edge cases."
+      },
+      {
+        num: "03",
+        day: "Day 03",
+        title: "GENERATIVE AI TOOLING IN PRACTICE",
+        desc: "Working with production GenAI tools and APIs — assisted coding, document and image workflows, and assembling prompts into repeatable project pipelines."
+      }
+    ],
+    takeaways: [
+      "Deterministic prompt frameworks over trial-and-error",
+      "Structured output contracts for reliable automation",
+      "Live generative AI tooling and API walkthroughs",
+      "Applied exercises mapped to student project work"
+    ]
+  },
+
   // Canonical Record: DV LABS (Data Valley Labs) — Ongoing Flagship Company Project
   dvLabs: {
     id: "dv-labs",
     name: "DV LABS",
-    fullName: "DV Labs — AI-Guided Capstone-to-Career Platform",
+    fullName: "DV Labs \u2014 AI-Guided Capstone-to-Career Platform",
     organization: "Data Valley Training, Placements & IT Solutions",
     ownership: "Data Valley Training, Placements & IT Solutions",
     role: "Software Engineer | Data Valley Engineering Team",
     status: "Active / Ongoing Development",
-    nature: "Company Development Initiative (Data Valley Training, Placements & IT Solutions) · Ongoing",
+    tenure: "October 2026 \u2014 Present",
+    nature: "Company Development Initiative (Data Valley Training, Placements & IT Solutions) \u00b7 Ongoing",
     headline: "Where vision meets execution.",
     subTagline: "Milestone-locked projects. Defended in viva. Built for the real world.",
-    description: "A Data Valley company development initiative designed to transform engineering capstone development through AI-powered mentorship, research intelligence, structured project engineering, technical evaluation, and career readiness.",
+    description: "A Data Valley company development initiative that transforms engineering capstone development through AI-guided mentorship, research intelligence, structured project engineering, proctored technical evaluation, and career readiness.",
     brandMark: "DV Labs",
     heroImage: "/images/work/dvlabs-hero.jpg",
     liveUrl: "https://dv-assesments.vercel.app/",
-    caseStudyUrl: "/work/data-valley-assessment-platform",
-    technologies: ["Next.js App Router", "React 19", "TypeScript", "Node.js", "MongoDB Atlas", "Tailwind CSS", "Vercel", "AI Viva Workflows", "Speech-to-Text APIs"],
-    corePillars: [
+    platformUrl: "https://dvlabs.datavalley.ai/",
+    caseStudyUrl: "/work/dv-labs-platform",
+    technologies: [
+      "Next.js App Router", "React 19", "TypeScript", "Node.js", "MongoDB Atlas",
+      "Tailwind CSS", "Vercel", "MediaPipe Tasks Vision", "MediaPipe Tasks Audio",
+      "Web Audio API", "GPT-4o-mini", "Monaco Editor", "jsPDF / pdf-lib", "Recharts", "JWT"
+    ],
+
+    // Headline delivery metrics \u2014 verified from the engineering record
+    metrics: [
+      { value: "6", label: "Assessment tracks", detail: "Python, Java, Data Science, AI Masterclass, GenAI & Prompting, Communication" },
+      { value: "600+", label: "Bank questions", detail: "Randomized, deduplicated, server-scored" },
+      { value: "6", label: "Project Hub stages", detail: "Problem \u2192 base paper \u2192 abstract \u2192 novelty \u2192 architecture \u2192 review & viva" },
+      { value: "122", label: "Security checks", detail: "Offline suite run via npm run test:security" },
+      { value: "666\u219282 KB", label: "First-load JS", detail: "Project Hub, after code-splitting" },
+      { value: "130", label: "Verification scripts", detail: "Benchmarks and data-integrity checks" }
+    ],
+
+    // The systems owned end-to-end
+    ownedSystems: [
       {
-        id: "milestones",
-        title: "Milestone-Locked Projects",
-        tag: "ENGINEERING DISCIPLINE",
-        desc: "Progressive, stage-gated engineering workflows where code deliverables and system milestones must satisfy strict requirements before subsequent architectural phases unlock."
+        id: "proctoring",
+        title: "Proctoring & Integrity Engine",
+        tag: "ON-DEVICE VISION + AUDIO",
+        desc: "Full-screen lock, tab-switch detection, multi-face and gaze monitoring, head-pitch and eye-lowering baselines, and a MediaPipe audio classifier that flags only human speech correlated with lip movement \u2014 never loudness. The server alone issues warnings and strikes; candidates see a live integrity timeline in the exam sidebar.",
+        highlights: [
+          "MediaPipe Tasks Vision face & gaze sentinels",
+          "MediaPipe AudioClassifier + Web Audio VAD",
+          "Lip-movement correlation with environmental-noise rejection",
+          "Gaze deviation separated from mobile-device detection",
+          "Server-authoritative three-warnings-then-strikes policy",
+          "Unified admin live proctoring dashboard"
+        ]
       },
       {
-        id: "viva-defense",
-        title: "AI Viva Defense System",
-        tag: "ORAL CODE DEFENSE",
-        desc: "Automated, AI-conducted oral defense interrogations challenging candidates to explain design decisions, architectural trade-offs, and algorithmic implementations."
+        id: "assessment",
+        title: "Assessment & Evaluation Platform",
+        tag: "SERVER-AUTHORITATIVE SCORING",
+        desc: "A dedicated candidate portal plus in-course exams: randomized assignment from six question banks, synchronized timers with server-side duration allocation, continuous delta answer sync, tamper-resistant attempt deduplication, and scoring that never leaves the server.",
+        highlights: [
+          "60-question engineering assessment with 10-column palette",
+          "Randomized assignment across six tracks",
+          "Continuous background delta sync \u2014 no answer loss",
+          "Tamper-resistant attempt deduplication",
+          "Monaco-powered code questions",
+          "Review & Submit flow with UI parity across exam types"
+        ]
       },
       {
-        id: "assessment-engine",
-        title: "Practical Evaluation Engine",
-        tag: "TIMED ASSESSMENT",
-        desc: "Production-tested technical assessment interface delivering 40 structured challenges with synchronized timers, continuous background sync, and server-side scoring."
+        id: "viva",
+        title: "AI Viva & Oral Defense",
+        tag: "GRADED AGAINST MODEL ANSWERS",
+        desc: "Ten project-specific questions and model answers generated at project start, then asked back in Stage 6 and graded individually against the stored answer \u2014 real marks, never invented ones. Speech synthesis runs on a watchdog with zero cancellation delay and prefetches the first question during the intro audio.",
+        highlights: [
+          "Per-project question bank generated with GPT-4o-mini",
+          "Each answer graded against its stored model answer",
+          "Speech-synthesis watchdog with no cancellation delay",
+          "Q1 prefetch during intro audio and a Skip Intro control",
+          "Instant speech-to-text with visual feedback",
+          "Viva score derived only from server-stored answers"
+        ]
       },
       {
-        id: "real-world-readiness",
-        title: "Real-World Engineering Verification",
-        tag: "PRODUCTION STANDARDS",
-        desc: "Replacing superficial quizzes with rigorous, defensible technical artifacts built to modern software engineering and enterprise code quality baselines."
+        id: "certificates",
+        title: "Certificates & Public Verification",
+        tag: "QR-VERIFIABLE",
+        desc: "A reusable Data Valley certificate template across six tracks with a 65% eligibility threshold, authenticated name confirmation before issue, and a public QR verify page backed by a REST API. A zero-network vector-canvas fallback renders certificates when the client cannot reach the server.",
+        highlights: [
+          "Dual-mode client/server PDF generation",
+          "Zero-network vector-canvas fallback",
+          "Public /verify/certificate/[id] page + REST API",
+          "65% eligibility threshold and score-improvement rules",
+          "Holder confirms full name before issue",
+          "Browser can no longer mint certificates"
+        ]
+      },
+      {
+        id: "project-hub",
+        title: "Project Hub \u2014 Six Gated Stages",
+        tag: "CAPSTONE PIPELINE",
+        desc: "The full capstone pipeline: problem framing, base-paper parsing, abstract, novelty, architecture, implementation, and the review & viva studio \u2014 with stage gating, masterclass studios, video-assessment modals, and a one-click A4 Originality & Authorship report.",
+        highlights: [
+          "Six-stage bilingual video tracks with Telugu narration",
+          "Stage-gated unlocking tied to verification baselines",
+          "Base-paper parsing via pdfjs-dist / unpdf",
+          "Stage 6 Originality & Authorship PDF report",
+          "Times New Roman enforced in .docx / .pptx deliverables",
+          "AI rubric novelty certificate with real percentile"
+        ]
+      },
+      {
+        id: "publications",
+        title: "Publications & Research Intelligence",
+        tag: "HAND-VERIFIED VENUES",
+        desc: "A curated publication-opportunity module with an IEEE filter and pagination, built on a hand-verified venue catalogue with real deadlines, hosts and links \u2014 WikiCFP calls surface only when a call is genuinely open, with closed and rolling states shown honestly.",
+        highlights: [
+          "Hand-verified venue catalogue",
+          "WikiCFP integration with a Mongo-backed cache",
+          "IEEE filter, pagination, open/closed/rolling states",
+          "No invented test results or references in generated papers"
+        ]
       }
     ],
+
+    // Engineering practice that runs through all of it
+    engineeringPractice: [
+      {
+        title: "Honest results by default",
+        desc: "No random feasibility scores, no fabricated test coverage or references, no fake face-check confidence. AI failures are reported rather than papered over, and red placeholders stand in where real data does not exist."
+      },
+      {
+        title: "Security hardening",
+        desc: "Session and ownership checks across student, team, user and telemetry APIs; login rate limits; staff-only AI wallet grants; unique per-account passwords; non-enumerating single-use password reset; and a 122-check offline security suite wired into the build."
+      },
+      {
+        title: "Performance engineering",
+        desc: "Project Hub first-load JavaScript cut from 666 KB to 82 KB through code-splitting, lazily loaded charts and previews, right-sized imagery, and suspended polling in hidden tabs."
+      },
+      {
+        title: "Reliability",
+        desc: "Dual-URI database support with strict environment separation, guaranteed real-time answer writes, startup health checks, and roughly 130 verification and benchmark scripts backing the data model."
+      }
+    ],
+
     bhagavanContributions: [
-      "End-to-End full-stack web application engineering using Next.js App Router, React 19, and TypeScript.",
-      "Protected candidate authentication with HTTP-only cookies and active assessment session binding.",
-      "Real-time answer persistence and background auto-sync via /api/assessment/sync protecting against data loss.",
-      "100% server-side scoring engine (/api/assessment/submit) guaranteeing complete answer-key tamper resistance.",
-      "Integrity telemetry and session focus tracking (/api/integrity/event) ensuring equitable test conditions.",
-      "AI viva question generation workflows and audio response integration pipelines for candidate defense.",
-      "MongoDB Atlas document schemas for candidate profiles, session states, and evaluation records."
+      "End-to-end full-stack engineering in Next.js App Router, React 19 and TypeScript across the assessment, proctoring, viva, certificate and Project Hub surfaces.",
+      "Built the proctoring engine: on-device MediaPipe vision and audio sentinels, head-pitch and gaze baselines, lip-movement-correlated speech detection, and server-authoritative warning and strike policy.",
+      "Built the assessment platform: candidate portal, randomized banks across six tracks, synchronized timers, delta answer sync, attempt deduplication and server-only scoring.",
+      "Built the AI viva system: per-project question generation, evaluation against stored model answers, speech-synthesis watchdog, and instant speech-to-text defense flow.",
+      "Built certificates and public verification: dual-mode PDF generation, QR verify page and REST API, eligibility policy, and an offline vector-canvas fallback.",
+      "Built the six-stage Project Hub and the publications module, including the Stage 6 Originality & Authorship report and the hand-verified venue catalogue.",
+      "Hardened production: session and ownership checks, rate limiting, strict environment separation, and a 122-check offline security suite.",
+      "Cut Project Hub first-load JavaScript from 666 KB to 82 KB and wrote roughly 130 verification and benchmark scripts."
     ]
   },
 
