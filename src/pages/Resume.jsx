@@ -9,6 +9,7 @@ import SEO from "../components/SEO";
 import BrandSignature from "../components/BrandSignature";
 import "../styles/Resume.css"; // full-screen viewer styles (lrv-*)
 import "../styles/ResumeApple.css";
+import { DVCompactStrip } from "../components/credentials/DataValleyCredentials";
 
 import resumePdf from "../assets/Bhagavan_Resume.pdf";
 import resumeImage from "../assets/Bhagavan_Resume.jpg";
@@ -106,7 +107,7 @@ const GLANCE = [
 const PROOF = [
   { title: "DV Labs", desc: "The capstone-to-career platform, running in production.", href: "https://labs.datavalley.ai", external: true },
   { title: "DHEERGAYUSH", desc: "Bilingual clinical voice AI with a lip-synced avatar.", href: "https://dheergayush.com", external: true },
-  { title: "Credentials", desc: "30 verified certificates and academic records.", href: "/credentials" },
+  { title: "Credentials", desc: "43 certificates, including 13 QR-verifiable Data Valley assessments, plus academic records.", href: "/credentials" },
   { title: "GitHub", desc: "Code, experiments and engineering in public.", href: "https://github.com/thenameisbhagavan", external: true },
 ];
 
@@ -495,6 +496,9 @@ export default function Resume() {
                   </Link>
                 )
               )}
+            </div>
+            <div style={{ marginTop: "clamp(20px, 3vw, 32px)" }}>
+              <DVCompactStrip title="Official certifications — verify any one" />
             </div>
           </div>
         </section>

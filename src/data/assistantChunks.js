@@ -334,10 +334,21 @@ The Ecosystem page maps each area to the projects where it was actually used.`,
     keywords: [
       "certificate", "certification", "certified", "credentials", "course",
       "aws", "google", "ibm", "infosys", "microsoft", "geeksforgeeks",
+      "data valley", "datavalley", "verify", "verified", "mern", "flutter",
+      "iot", "vlsi", "cyber security", "full stack", "agentic",
       "సర్టిఫికెట్",
     ],
     route: "/credentials",
-    text: `Around thirty certifications.
+    text: `43 certifications in total.
+Official Data Valley certifications (13, issued Dec 2026 – Jan 2027), each a
+timed 90-question assessment with a certificate number that can be verified
+publicly on labs.datavalley.ai or by scanning its QR code: Generative AI,
+Prompt Engineering & Agentic Systems; AI Masterclass: Tools, Workflows &
+Agents; Data Science & AI Mastery; Python for Engineers & AI; Python Full
+Stack; Java Full Stack; MERN Stack; Mastering Core Java & Enterprise Backend;
+Flutter Mobile App Development; Cyber Security & Ethical Hacking; IoT & Smart
+Devices Engineering; VLSI Design & Embedded Systems; and Professional
+Communication & Workplace Fluency.
 AI and Data Science: Generative AI with Gemini from Google, The Art of Prompt
 Writing from Microsoft, Deep Learning with Python from LinkedIn, Generative AI
 from Google Cloud, Artificial Intelligence and Large Language Models and

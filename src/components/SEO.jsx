@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { socialLinks } from '../constants/socialLinks';
+import { dvCredentialSchema } from '../data/datavalleyCredentials';
 
 const SEO = ({ 
   title: propTitle, 
@@ -97,6 +98,11 @@ const SEO = ({
       "REST APIs"
     ]
   };
+
+  // Verifiable credentials (Data Valley) on the pages that present them
+  if (pathname === '/' || pathname === '/credentials' || pathname === '/resume') {
+    personSchema.hasCredential = dvCredentialSchema();
+  }
 
   // Organization Schema
   const organizationSchema = {

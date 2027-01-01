@@ -30,7 +30,7 @@ const PRIMARY_NAV = [
   { label: "Experience",     path: "/experience", meta: "Data Valley" },
   { label: "Vision",         path: "/vision",     meta: "Thesis" },
   { label: "Innovation",     path: "/innovation", meta: "Labs" },
-  { label: "Credentials",    path: "/credentials",meta: "30 Certs" },
+  { label: "Credentials",    path: "/credentials",meta: "43 Certs" },
   { label: "Connect",        path: "/connect",    meta: "Open" },
 ];
 
@@ -177,7 +177,7 @@ const SEARCH_PAGES = [
   { title: "Experience & Timeline",     path: "/experience",        keywords: "experience career timeline data valley technical trainer blackbucks studyowl pbr vits" },
   { title: "Vision & Philosophy",       path: "/vision",            keywords: "future goals mission direction roadmap perspective philosophy thesis" },
   { title: "Innovation & Labs",         path: "/innovation",        keywords: "innovation research engineering lab vegacode experiments patents" },
-  { title: "Credentials & Awards",      path: "/credentials",       keywords: "certifications awards credentials google aws infosys ibm academic" },
+  { title: "Credentials & Awards",      path: "/credentials",       keywords: "certifications awards credentials data valley verified genai agentic full stack mern java python flutter iot vlsi cyber security google aws infosys ibm academic" },
   { title: "Academic Archive",          path: "/academic-archive",   keywords: "education university degree btech cmm provisional marks transcripts" },
   { title: "Resume & Documents",        path: "/resume",            keywords: "resume cv download pdf curriculum vitae profile summary" },
   { title: "Connect & Collaboration",   path: "/connect",           keywords: "contact email message hire collaboration social github linkedin" },

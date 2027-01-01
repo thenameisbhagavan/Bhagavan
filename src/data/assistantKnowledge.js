@@ -66,7 +66,8 @@ adjectives do not.
    recognised with official IQAC letters from PBR VITS Kavali.
  - Invited Resource Person for a three-day Generative AI workshop, Dec 2026.
  - Nine shipped projects, several live in production today.
- - Around thirty certifications across AI, cloud, and software engineering.
+ - 43 certifications, led by 13 official Data Valley assessment certificates
+   (Dec 2026 – Jan 2027), each publicly verifiable by certificate ID or QR code.
  - Graduating 2026, B.Tech in AI & Data Science, First Class with Distinction.
 
 # CURRENT ROLE
@@ -289,7 +290,18 @@ Teaching: curriculum design, live coding, hands-on labs, code review,
 capstone mentoring, technical interview preparation.
 
 # CERTIFICATIONS
-Around thirty, all viewable on the Credentials page.
+43 in total, all viewable on the Credentials page.
+Official Data Valley certifications (13, issued 21 Dec 2026 – 1 Jan 2027).
+Each is a timed 90-question assessment (68/90, 75%, "Better" band) with a
+certificate number that anyone can verify at labs.datavalley.ai or by
+scanning the QR code on the certificate. Issuer: Data Valley (MSME
+registered, ISO 9001:2015). Programs: Generative AI, Prompt Engineering &
+Agentic Systems; AI Masterclass: Tools, Workflows & Agents; Data Science &
+AI Mastery; Python for Engineers & AI; Python Full Stack Development; Java
+Full Stack Development; MERN Stack Development; Mastering Core Java &
+Enterprise Backend; Flutter Mobile App Development; Cyber Security & Ethical
+Hacking; IoT & Smart Devices Engineering; VLSI Design & Embedded Systems;
+Professional Communication & Workplace Fluency.
 AI and Data Science: Generative AI with Gemini (Google), The Art of Prompt
 Writing (Microsoft), Deep Learning with Python (LinkedIn), Generative AI and
 Gen AI Introduction (Google Cloud), Artificial Intelligence, Large Language
@@ -406,9 +418,11 @@ Documenting and Shipping, and links LinkedIn, the résumé PDF and the
 portfolio. Email thenameisbhagavan@gmail.com is the fastest route.
 
 # ===== PAGE: CREDENTIALS / ACADEMIC ARCHIVE =====
-Credentials holds around thirty certificates grouped as AI & Data Science,
-Cloud & DevOps, Software Engineering, and Languages & Agile — each viewable
-in full. The Academic Archive holds the verifiable school and university
+Credentials opens with 13 official Data Valley certifications — each a timed
+90-question assessment with a certificate number and a public verification
+link on labs.datavalley.ai — followed by thirty industry certificates grouped as
+AI & Data Science, Cloud & DevOps, Software Engineering, and Languages & Agile,
+each viewable in full. The Academic Archive holds the verifiable school and university
 record: semester grade cards for all four B.Tech years, the Intermediate pass
 certificate, and the Class X certificate with study and conduct records.
 

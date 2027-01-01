@@ -13,6 +13,8 @@ import {
 import BrandSignature from "../components/BrandSignature";
 import { Link } from "react-router-dom";
 import "../styles/Credentials.css";
+import { DVCredentialsSuite } from "../components/credentials/DataValleyCredentials";
+import { DV_CERTIFICATES, DV_STATS } from "../data/datavalleyCredentials";
 
 import googleEduCert from "../assets/google_page-0001.jpg";
 import githubActionsCert from "../assets/git.jpg";
@@ -86,6 +88,17 @@ const FEATURED_EVIDENCE = [
 
 const ARCHIVE = [
   {
+    id: "datavalley",
+    category: "Data Valley Official",
+    certs: DV_CERTIFICATES.map((c) => ({
+      img: c.img,
+      thumb: c.thumb,
+      provider: "Data Valley",
+      label: c.short,
+      certNo: c.certNo,
+    })),
+  },
+  {
     id: "ai-data",
     category: "AI & Data Science",
     certs: [
@@ -141,6 +154,9 @@ const ARCHIVE = [
   },
 ];
 
+const TOTAL_CERTS = ARCHIVE.reduce((sum, g) => sum + g.certs.length, 0);
+const groupCount = (id) => String(ARCHIVE.find((g) => g.id === id)?.certs.length ?? 0).padStart(2, "0");
+
 function ArtifactViewer({ src, alt, onClose }) {
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -190,7 +206,16 @@ export default function Credentials() {
   const [selectedArtifact, setSelectedArtifact] = useState(null);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const hash = window.location.hash;
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return undefined;
+    }
+    // Deep links (e.g. /credentials#datavalley-certifications from Home)
+    const t = setTimeout(() => {
+      document.querySelector(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 350);
+    return () => clearTimeout(t);
   }, []);
 
   const handleSpotlight = useCallback((e) => {
@@ -219,7 +244,8 @@ export default function Credentials() {
         !q ||
         c.label.toLowerCase().includes(q) ||
         c.provider.toLowerCase().includes(q) ||
-        c.groupCategory.toLowerCase().includes(q);
+        c.groupCategory.toLowerCase().includes(q) ||
+        (c.certNo || "").toLowerCase().includes(q);
       return matchCat && matchQuery;
     });
   }, [allFlatCerts, vaultFilter, searchQuery]);
@@ -231,7 +257,7 @@ export default function Credentials() {
       <SEO
         title="Credentials | TheNameIsBhagavan"
         description="Technical credentials and academic record of Siva Satya Sai Bhagavan Gopalajosyula (TheNameIsBhagavan)."
-        keywords="Bhagavan Credentials, AI Certifications, Data Science Certificates, JNTUK AI and DS"
+        keywords="Bhagavan Credentials, Data Valley Certification, Generative AI Certificate, Agentic AI Certificate, Python Full Stack Certificate, Java Full Stack Certificate, MERN Stack Certificate, AI Certifications, Data Science Certificates, JNTUK AI and DS"
       />
 
       <AnimatePresence>
@@ -255,7 +281,7 @@ export default function Credentials() {
               <div>
                 <div className="cred-hero-eyebrow">
                   <Sparkles size={12} color="#0071e3" />
-                  <span>CREDENTIALS &middot; 30 VERIFIED ARTIFACTS</span>
+                  <span>CREDENTIALS &middot; {TOTAL_CERTS} VERIFIED ARTIFACTS</span>
                 </div>
                 <Motion.h1
                   initial={{ opacity: 0, y: 18 }}
@@ -267,22 +293,27 @@ export default function Credentials() {
                   <span className="cred-hl-muted">application.</span>
                 </Motion.h1>
                 <p className="cred-hero-sub">
-                  An interactive index across Artificial Intelligence, Cloud Architecture, Full-Stack Systems, and Formal Engineering Education.
+                  Led by {DV_STATS.count} official, publicly verifiable Data Valley certifications — alongside Google, IBM, AWS, Microsoft and Infosys credentials across AI, cloud, full-stack systems and formal engineering education.
                 </p>
               </div>
 
               <div className="cred-hero-index">
                 {[
-                  { num: "01", id: "ai-data", cat: "AI & Data Science", count: "16" },
-                  { num: "02", id: "software", cat: "Software Engineering", count: "04" },
-                  { num: "03", id: "cloud", cat: "Cloud & DevOps", count: "03" },
-                  { num: "04", id: "programming", cat: "Languages & Agile", count: "07" },
+                  { num: "01", id: "datavalley", cat: "Data Valley Official", count: groupCount("datavalley"), target: "datavalley-certifications" },
+                  { num: "02", id: "ai-data", cat: "AI & Data Science", count: groupCount("ai-data") },
+                  { num: "03", id: "software", cat: "Software Engineering", count: groupCount("software") },
+                  { num: "04", id: "cloud", cat: "Cloud & DevOps", count: groupCount("cloud") },
+                  { num: "05", id: "programming", cat: "Languages & Agile", count: groupCount("programming") },
                 ].map((row) => (
                   <button
                     key={row.id}
                     type="button"
                     className="chi-item"
                     onClick={() => {
+                      if (row.target) {
+                        document.getElementById(row.target)?.scrollIntoView({ behavior: "smooth" });
+                        return;
+                      }
                       setVaultFilter(row.id);
                       document.getElementById("vault-section")?.scrollIntoView({ behavior: "smooth" });
                     }}
@@ -298,11 +329,16 @@ export default function Credentials() {
         </section>
 
         {/* ============================================================
+            ACT 01B — OFFICIAL DATA VALLEY CERTIFICATIONS (VERIFIABLE)
+            ============================================================ */}
+        <DVCredentialsSuite label="01 · OFFICIAL CERTIFICATIONS" />
+
+        {/* ============================================================
             ACT 02 — INTERACTIVE FEATURED EVIDENCE CONSOLE (WHITE BENTO)
             ============================================================ */}
         <section className="cred-featured" data-nav-theme="light">
           <div className="cred-bounds">
-            <span className="cred-section-label">01 &middot; FEATURED CREDENTIALS STAGE</span>
+            <span className="cred-section-label">02 &middot; FEATURED INDUSTRY CREDENTIALS</span>
             <h2 className="cred-stage-heading">Core Technical Certifications.</h2>
 
             <div className="cred-feat-console">
@@ -372,7 +408,7 @@ export default function Credentials() {
           <div className="cred-bounds">
             <div className="cred-vault-top">
               <div>
-                <span className="cred-section-label">02 &middot; VERIFIED EVIDENCE VAULT</span>
+                <span className="cred-section-label">03 &middot; VERIFIED EVIDENCE VAULT</span>
                 <h2 className="archive-headline">Complete Certificate Gallery ({filteredCerts.length})</h2>
               </div>
 
@@ -382,7 +418,7 @@ export default function Credentials() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search Google, IBM, AWS, Python..."
+                  placeholder="Search Data Valley, Google, IBM, AWS, certificate no..."
                   aria-label="Filter certificates by keyword"
                 />
               </div>
@@ -390,11 +426,12 @@ export default function Credentials() {
 
             <div className="cred-vault-tabs" role="tablist" aria-label="Filter Credential Categories">
               {[
-                { id: "all", label: "All (30)" },
-                { id: "ai-data", label: "AI & Data (16)" },
-                { id: "software", label: "Software (04)" },
-                { id: "cloud", label: "Cloud & DevOps (03)" },
-                { id: "programming", label: "Languages & Agile (07)" },
+                { id: "all", label: `All (${TOTAL_CERTS})` },
+                { id: "datavalley", label: `Data Valley (${groupCount("datavalley")})` },
+                { id: "ai-data", label: `AI & Data (${groupCount("ai-data")})` },
+                { id: "software", label: `Software (${groupCount("software")})` },
+                { id: "cloud", label: `Cloud & DevOps (${groupCount("cloud")})` },
+                { id: "programming", label: `Languages & Agile (${groupCount("programming")})` },
               ].map((t) => (
                 <button
                   key={t.id}
@@ -421,7 +458,7 @@ export default function Credentials() {
                   onClick={() => setSelectedArtifact({ src: cert.img, alt: `${cert.provider} — ${cert.label}` })}
                 >
                   <div className="cvc-img-wrap">
-                    <img src={cert.img} alt={cert.label} loading="lazy" />
+                    <img src={cert.thumb || cert.img} alt={cert.label} loading="lazy" />
                   </div>
                   <div className="cvc-meta">
                     <span className="cvc-provider">{cert.provider}</span>
@@ -454,7 +491,7 @@ export default function Credentials() {
           <div className="cred-bounds">
             <span className="cred-section-label">
               <GraduationCap size={13} style={{ marginRight: "6px", verticalAlign: "middle" }} />
-              03 &middot; ACADEMIC FOUNDATIONS
+              04 &middot; ACADEMIC FOUNDATIONS
             </span>
             <h2 className="cred-stage-heading">Verified Institutional Education</h2>
 
@@ -467,7 +504,7 @@ export default function Credentials() {
               <div className="cred-edu-pill-card">
                 <Award size={18} color="#ff9500" />
                 <h3>02 / Industry Credentials</h3>
-                <p>30 targeted certificates across Google, IBM, AWS, Microsoft, GeeksforGeeks, and Infosys.</p>
+                <p>{TOTAL_CERTS} certificates: {DV_STATS.count} official, QR-verifiable Data Valley assessments plus Google, IBM, AWS, Microsoft, GeeksforGeeks, and Infosys.</p>
               </div>
               <div className="cred-edu-pill-card">
                 <Briefcase size={18} color="#34c759" />

@@ -73,6 +73,7 @@ import MagneticLink from "../components/motion/MagneticLink";
 import SpringTilt from "../components/motion/SpringTilt";
 import AppreciationLetterModal from "../components/AppreciationLetterModal";
 import VoiceAssistant from "../components/VoiceAssistant";
+import { DVHomeShowcase } from "../components/credentials/DataValleyCredentials";
 import "../styles/Overview.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -945,6 +946,12 @@ export default function Overview() {
             ))}
           </div>
         </section>
+
+
+        {/* ============================================================
+            SECTION 04B — OFFICIAL CERTIFICATIONS (VERIFIED BY DATA VALLEY)
+            ============================================================ */}
+        <DVHomeShowcase />
 
 
         {/* ============================================================
